@@ -39,6 +39,7 @@
 *.exe
 *.out
 *.app
+tasks.json
 
 # Build directories
 [Bb]uild/
