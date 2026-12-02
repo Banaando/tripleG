@@ -1,0 +1,203 @@
+/************************************************/
+/* Name: Eric Dando & Sean Cartinella           */
+/* File: main.cpp                               */
+/* Date: 11/30/26                               */
+/* Instructor: Ethan Joll 12:40                 */
+/************************************************/
+
+#include "FEHLCD.h"
+#include "FEHUtility.h"
+#include "FEHImages.h"
+
+void displayHomeScreen();
+void displayStatistics();
+void displayInstructions();
+void displayCredits();
+void drawScene();
+void drawReturnToMenu();
+
+class Character {
+private:
+    // Data members (variables) - private by default
+    FEHImage sprite;
+    int isAI;
+    int health;
+    int xCoordHealth;
+    int xCoordSprite;
+    int maxHealth;
+
+public:
+    
+    void heal() {
+        
+    }
+    void attack() {
+
+    }
+    void drawCharacter() {
+
+    }
+    void drawHealth(int xCoordHealth, float health, int circlespace) {// Draw health circles
+        for (int i=0; i>health; i++){
+                int dx = 0;
+                LCD.SetFontColor(BLACK); // set outer edge (BLACK)
+                LCD.DrawCircle(xCoordHealth dx, 10, 10);
+                LCD.FillCircle(xCoordHealth dx, 10, 10);
+                LCD.SetFontColor(RED); // set inner circle (RED)
+                LCD.DrawCircle(xCoordHealth dx, 10, 8);
+                LCD.FillCircle(xCoordHealth dx, 10, 8);
+                dx  += circlespace;
+        }
+    }
+    // Constructor: initializes the object when created
+    Character(std::string spritePath, int health, int xCoordHealth, int xCoordSprite, int isAi) : 
+        sprite(spritePath.c_str())
+    {
+        this->health = health;
+        this->xCoordHealth = xCoordHealth;
+        this->xCoordSprite = xCoordSprite;
+        this->isAI;
+        this->maxHealth = health;
+    }
+
+};
+
+FEHImage background("images/homeBackground.png");
+
+void displayHomeScreen() {
+    LCD.Clear();
+    int x, y;
+    LCD.SetFontColor(WHITE);
+    
+    background.Draw(0, 0);
+    FEHImage logo("images/homeLogo.png");
+    logo.Draw(126, 74);
+
+    char button_labels[4][20] = {"Start Game", "Statistics", "Instructions", "Credits"};
+    FEHIcon::Icon playButton;
+    FEHIcon::Icon instructionsButton;
+    FEHIcon::Icon statsButton;
+    FEHIcon::Icon creditsButton;
+    LCD.SetFontScale(0.5);
+    playButton.SetProperties("PLAY", 43, 67, 78, 21, WHITE, WHITE);
+    instructionsButton.SetProperties("INSTRUCTIONS", 43, 97, 78, 21, WHITE, WHITE);
+    statsButton.SetProperties("STATS", 43, 127, 78, 21, WHITE, WHITE);
+    creditsButton.SetProperties("CREDITS", 43, 157, 78, 21, WHITE, WHITE);
+    LCD.SetFontColor(BLACK);
+    LCD.FillRectangle(43, 67, 78, 21);
+    LCD.FillRectangle(43, 97, 78, 21);
+    LCD.FillRectangle(43, 127, 78, 21);
+    LCD.FillRectangle(43, 157, 78, 21);
+    LCD.Update();
+    playButton.Draw();
+    instructionsButton.Draw();
+    statsButton.Draw();
+    creditsButton.Draw();
+    LCD.SetFontScale(1.0);
+
+    while (!LCD.Touch(&x, &y));
+    while (LCD.Touch(&x, &y));
+    if (playButton.Pressed(x, y, 0) == 1) {
+        drawScene();
+    } else if (instructionsButton.Pressed(x, y, 0) == 1) {
+        displayStatistics();
+    } else if (statsButton.Pressed(x, y, 0) == 1) {
+        displayInstructions();
+    } else if (creditsButton.Pressed(x, y, 0) == 1) {
+        displayCredits();
+    }
+}
+
+void displayStatistics() {
+    LCD.Clear();
+    LCD.SetFontColor(WHITE);
+    LCD.WriteRC("Statistics", 0, 1);
+    LCD.WriteRC("Total Damage Dealt: 0", 2, 0);
+    LCD.WriteRC("Total Health Healed: 0", 4, 0);
+    LCD.WriteRC("Total Wins: 0", 6, 0);
+    LCD.WriteRC("Total Losses: 0", 8, 0);
+    drawReturnToMenu();
+
+}
+
+void displayInstructions() {
+    LCD.Clear();
+    LCD.SetFontColor(WHITE);
+    LCD.WriteRC("Instructions", 0, 1);
+    LCD.SetFontScale(0.5);
+    LCD.WriteRC("Help Brutus defeat Guy Fieri to save Sloopy's!", 3, 1);
+    LCD.WriteRC("Each turn, choose Fight to attack Guy Fieri, and ", 5, 1);
+    LCD.WriteRC("Heal to heal your health.", 6, 1);
+
+    LCD.WriteRC("When attacking, use the arrow keys to move Brutus", 8, 1);
+    LCD.WriteRC("up and down and click to shoot a projectile at Guy ", 9, 1);
+    LCD.WriteRC("Fieri", 10, 1);
+    LCD.WriteRC("When healing, Brutus heals a random amount of health", 12, 1);
+    LCD.WriteRC("before Guy Fieri attacks.", 13, 1);
+    LCD.WriteRC("After you heal or attack, Guy Fieri will attack you.", 15, 1);
+    LCD.WriteRC("Use the up and down arrow keys to dodge his", 16, 1);
+    LCD.WriteRC("projectiles.", 17, 1);
+    LCD.SetFontScale(1.0);
+    drawReturnToMenu();
+
+}
+
+void displayCredits() {
+    LCD.Clear();
+    LCD.SetFontColor(WHITE);
+    LCD.WriteRC("Developed by the mayors", 0, 1);
+    LCD.WriteRC("of Flavortown", 1, 1);
+    LCD.WriteRC("Eric Dando", 3, 1);
+    LCD.WriteRC("Sean Cartinella", 5, 1);
+    LCD.WriteRC("Created using OSU's SDP", 8, 1);
+    LCD.WriteRC("Simulator", 9, 1);
+    drawReturnToMenu();
+}
+
+void drawScene() {
+    LCD.Clear();
+    LCD.SetFontColor(WHITE);
+    background.Draw(0, 0);
+    guyFieri.drawCharacter();
+    brutus.drawCharacter();
+    guyFieri.drawHealth();
+    brutus.drawHealth();
+    fightButton.draw();
+    healButton.draw();
+    timer.draw();
+    timer.startCountdown;
+    // Wait for user to click
+    if (fight button clicked) {
+        brutus.fight();
+    } else {
+        brutus.heal();
+    }
+
+}
+
+void drawReturnToMenu() {
+    FEHIcon::Icon returnToMenu;
+    returnToMenu.SetProperties("Return to main menu", 13, 205, 240, 30, GREEN, WHITE);
+    returnToMenu.Draw();
+    int x, y;
+    while (true) {
+        while (!LCD.Touch(&x, &y));
+        while (LCD.Touch(&x, &y));
+        if (returnToMenu.Pressed(x, y, 0)) {
+            displayHomeScreen();
+        }
+    }
+}
+
+int main() {
+    // Clear background
+    LCD.SetBackgroundColor(BLACK);
+    LCD.Clear();
+
+    displayHomeScreen();
+    while (1) {
+        LCD.Update();
+        // Never end
+    }
+    return 0;
+}
