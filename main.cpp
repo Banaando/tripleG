@@ -37,32 +37,58 @@ public:
     void drawCharacter() {
 
     }
-    void drawHealth(int xCoordHealth, float health, int circlespace) {// Draw health circles
-        for (int i=0; i>health; i++){
-                int dx = 0;
+    void drawHealth(int circleSpace) {// Draw health circles
+        int dx = 0;
+        int outerRadius = 8;
+        int innerRadius = 6;
+        for (int i = 0; i < health; i++){
+                std::cout << dx;
                 LCD.SetFontColor(BLACK); // set outer edge (BLACK)
-                LCD.DrawCircle(xCoordHealth dx, 10, 10);
-                LCD.FillCircle(xCoordHealth dx, 10, 10);
+                LCD.DrawCircle(xCoordHealth + dx, 10, outerRadius);
+                LCD.FillCircle(xCoordHealth + dx, 10, outerRadius);
                 LCD.SetFontColor(RED); // set inner circle (RED)
-                LCD.DrawCircle(xCoordHealth dx, 10, 8);
-                LCD.FillCircle(xCoordHealth dx, 10, 8);
-                dx  += circlespace;
+                LCD.DrawCircle(xCoordHealth + dx, 10, innerRadius);
+                LCD.FillCircle(xCoordHealth + dx, 10, innerRadius);
+                dx += circleSpace;
         }
     }
     // Constructor: initializes the object when created
-    Character(std::string spritePath, int health, int xCoordHealth, int xCoordSprite, int isAi) : 
+    Character(std::string spritePath, int health, int xCoordHealth, int xCoordSprite, int isAI) : 
         sprite(spritePath.c_str())
     {
         this->health = health;
         this->xCoordHealth = xCoordHealth;
         this->xCoordSprite = xCoordSprite;
-        this->isAI;
+        this->isAI = isAI;
         this->maxHealth = health;
     }
 
 };
 
 FEHImage background("images/homeBackground.png");
+
+void drawScene() {
+    LCD.Clear();
+    LCD.SetFontColor(WHITE);
+    background.Draw(0, 0);
+    Character brutus("images/brutus.png", 5, 10, 120, 0);
+    Character guyFieri("images/guyfieri.png", 5, 308, 120, 0);
+    brutus.drawCharacter();
+    guyFieri.drawCharacter();
+    brutus.drawHealth(18);
+    guyFieri.drawHealth(-18);
+    // fightButton.draw();
+    // healButton.draw();
+    // timer.draw();
+    // timer.startCountdown;
+    // // Wait for user to click
+    // if (fight button clicked) {
+    //     brutus.fight();
+    // } else {
+    //     brutus.heal();
+    // }
+
+}
 
 void displayHomeScreen() {
     LCD.Clear();
@@ -152,27 +178,6 @@ void displayCredits() {
     LCD.WriteRC("Created using OSU's SDP", 8, 1);
     LCD.WriteRC("Simulator", 9, 1);
     drawReturnToMenu();
-}
-
-void drawScene() {
-    LCD.Clear();
-    LCD.SetFontColor(WHITE);
-    background.Draw(0, 0);
-    guyFieri.drawCharacter();
-    brutus.drawCharacter();
-    guyFieri.drawHealth();
-    brutus.drawHealth();
-    fightButton.draw();
-    healButton.draw();
-    timer.draw();
-    timer.startCountdown;
-    // Wait for user to click
-    if (fight button clicked) {
-        brutus.fight();
-    } else {
-        brutus.heal();
-    }
-
 }
 
 void drawReturnToMenu() {
