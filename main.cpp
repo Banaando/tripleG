@@ -25,29 +25,15 @@ private:
     int xCoordHealth;
     int xCoordSprite;
     int maxHealth;
-    int circles[];
 
 public:
     
     // Function that allows the user to heal one point in a turn
-    void heal(int health, int maxHealth, int circles[]) {
-        
-        if (health != maxHealth){ // health is less than maxHealth
-        int outerRadius = 9;
-        int innerRadius = 7;
-        /*circles[health+1] sets the position of the circle at the first empty
-        circle (i.e. if health is three, heal re-creates the fourth)*/
-        LCD.SetFontColor(BLACK); // set outer edge (BLACK)
-        LCD.DrawCircle(circles[health+1], 10, outerRadius);
-        LCD.FillCircle(circles[health+1], 10, outerRadius);
-        LCD.SetFontColor(RED); // set inner circle (RED)
-        LCD.DrawCircle(circles[health+1], 10, innerRadius);
-        LCD.FillCircle(circles[health+1], 10, innerRadius);
-        LCD.Update();
-
+    void heal(int health) {
+    
         ++health;
-        }
-        else{}
+        drawHealth();
+
     }
 
     void attack(int xCoordSprite, int isAI) {
@@ -61,7 +47,7 @@ public:
     void drawCharacter() {
 
     }
-    void drawHealth(int circleSpace,  int circles[]) {// Draw health circles
+    void drawHealth(int circleSpace, int health, int xCoordHealth) {// Draw health circles
         int dx = 0;
         int outerRadius = 9;
         int innerRadius = 7;
@@ -73,8 +59,7 @@ public:
                 LCD.SetFontColor(RED); // set inner circle (RED)
                 LCD.DrawCircle(xCoordHealth + dx, 10, innerRadius);
                 LCD.FillCircle(xCoordHealth + dx, 10, innerRadius);
-                dx += circleSpace;
-                circles[i] = xCoordHealth + dx; // Stores the x coordinate of the circle
+
                 LCD.Update();
         }
     }
