@@ -33,15 +33,7 @@ public:
     void heal(int health, int maxHealth, int circles[]) {
         
         if (health == maxHealth){
-            FEHIcon::Icon warningMessage;
-            LCD.SetFontScale(0.5);
-            warningMessage.SetProperties("YOU HAVE FULL HEALTH! FIGHT!", 43, 67, 78, 21, WHITE, WHITE);
-            LCD.SetFontColor(BLACK);
-            LCD.FillRectangle(43, 67, 100/*guessing this width*/, 21);
-            LCD.Update();
-            warningMessage.Draw();
-            Sleep(2);
-            LCD.Clear(); // NOT SURE I THIS IS RIGHT, WANT TO DELETE TEXT WITH THIS !!! WIP !!!
+            
         }
         
         else { // health is less than maxHealth
