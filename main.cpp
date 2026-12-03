@@ -155,9 +155,9 @@ void displayHomeScreen() {
     if (playButton.Pressed(x, y, 0) == 1) {
         drawScene();
     } else if (instructionsButton.Pressed(x, y, 0) == 1) {
-        displayStatistics();
-    } else if (statsButton.Pressed(x, y, 0) == 1) {
         displayInstructions();
+    } else if (statsButton.Pressed(x, y, 0) == 1) {
+        displaStatistics();
     } else if (creditsButton.Pressed(x, y, 0) == 1) {
         displayCredits();
     }
