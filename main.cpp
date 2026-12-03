@@ -32,11 +32,7 @@ public:
     // Function that allows the user to heal one point in a turn
     void heal(int health, int maxHealth, int circles[]) {
         
-        if (health == maxHealth){
-            
-        }
-        
-        else { // health is less than maxHealth
+        if (health != maxHealth){ // health is less than maxHealth
         int outerRadius = 9;
         int innerRadius = 7;
         /*circles[health+1] sets the position of the circle at the first empty
@@ -51,6 +47,7 @@ public:
 
         ++health;
         }
+        else{}
     }
 
     void attack(int xCoordSprite, int isAI) {
