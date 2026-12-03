@@ -43,8 +43,9 @@ public:
         int xbrutus = 10;
         
         if(isAI == 1){ // if Guy is attacking (assuming isAI)
-            LCD.SetFontColor(ORANGE);
+            LCD.SetFontColor(YELLOW);
             LCD.DrawCircle(xguy, yspot, 10);
+            LCD.SetFontColor(ORANGE);
             LCD.FillCircle(xguy, yspot, 10);
             
             while(xguy > xbrutus){ 
@@ -54,13 +55,14 @@ public:
                 drawHealth(circleSpace, health, xCoordHealth);
                 
                 xguy = xguy - 3;
-                LCD.SetFontColor(ORANGE);
+                LCD.SetFontColor(YELLOW);
                 LCD.DrawCircle(xguy, yspot, 10);
+                LCD.SetFontColor(ORANGE);
                 LCD.FillCircle(xguy, yspot, 10);
                 Sleep(0.5);
             }
 
-            if(xguy = 10){
+            if(xguy = xbrutus){
                 if(yCoordSprite = yspot){
                     health--;
                 }
@@ -72,8 +74,24 @@ public:
             }
         }
         else { // if Brutus is attacking
-            LCD.SetFontColor(BLACK);
-            LCD.FillRectangle()
+            LCD.SetFontColor(GRAY);
+            LCD.DrawCircle(xguy, yspot, 10);
+            LCD.SetFontColor(RED);
+            LCD.FillCircle(xguy, yspot, 10);
+
+            while(xbrutus < xguy){ 
+                LCD.Clear();
+                
+                drawCharacter();
+                drawHealth(circleSpace, health, xCoordHealth);
+                
+                xbrutus = xbrutus + 3;
+                LCD.SetFontColor(GRAY);
+                LCD.DrawCircle(xguy, yspot, 10);
+                LCD.SetFontColor(RED);
+                LCD.FillCircle(xguy, yspot, 10);
+                Sleep(0.5);
+            }
         }
     }
     void drawCharacter() {
