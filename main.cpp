@@ -26,14 +26,15 @@ private:
     int xCoordSprite;
     int yCoordSprite;
     int maxHealth;
+    int circleSpacing;
 
 public:
     
     // Function that allows the user to heal one point in a turn
-    void heal(int health, int circleSpace, int xCoordHealth) {
+    void heal() {
     
         ++health; // increases health by 1, 
-        drawHealth(circleSpace, health, xCoordHealth);
+        drawHealth();
 
     }
 
@@ -43,13 +44,13 @@ public:
         }
         else { // if Brutus is attacking
             LCD.SetFontColor(BLACK);
-            LCD.FillRectangle()
+            // LCD.FillRectangle();
         }
     }
     void drawCharacter() {
-        sprite.Draw(xCoordSprite, 120);
+        sprite.Draw(xCoordSprite, yCoordSprite);
     }
-    void drawHealth(int circleSpace, int maxHealth, int xCoordHealth) {// Draw health circles
+    void drawHealth() {// Draw health circles
         int dx = 0;
         int outerRadius = 9;
         int innerRadius = 7;
@@ -61,12 +62,12 @@ public:
                 LCD.SetFontColor(RED); // set inner circle (RED)
                 LCD.DrawCircle(xCoordHealth + dx, 10, innerRadius);
                 LCD.FillCircle(xCoordHealth + dx, 10, innerRadius);
-
+                dx += circleSpacing;
                 LCD.Update();
         }
     }
     // Constructor: initializes the object when created
-    Character(std::string spritePath, int health, int xCoordHealth, int xCoordSprite, int isAI) : 
+    Character(std::string spritePath, int health, int xCoordHealth, int xCoordSprite, int yCoordSprite, int circleSpace, int isAI) : 
         sprite(spritePath.c_str())
     {
         this->health = health;
@@ -74,6 +75,8 @@ public:
         this->xCoordSprite = xCoordSprite;
         this->isAI = isAI;
         this->maxHealth = health;
+        this->circleSpacing = circleSpace;
+        this->yCoordSprite = yCoordSprite;
     }
 
 };
@@ -84,21 +87,21 @@ void drawScene() {
     LCD.Clear();
     LCD.SetFontColor(WHITE);
     background.Draw(0, 0);
-    Character brutus("images/brutus.png", 5, 10, 120, 0);
-    Character guyFieri("images/guyfieri.png", 5, 308, 120, 0);
+    Character brutus("images/brutus.png", 5, 10, 1, 73, 18, 0);
+    Character guyFieri("images/guyfieri.png", 5, 308, 250, 64, -18, 1);
     brutus.drawCharacter();
     guyFieri.drawCharacter();
-    brutus.drawHealth(18);
-    guyFieri.drawHealth(-18);
+    brutus.drawHealth();
+    guyFieri.drawHealth();
     FEHIcon::Icon fightButton;
     FEHIcon::Icon healButton;
     fightButton.SetProperties("FIGHT", 86, 184, 68, 30, WHITE, WHITE);
     healButton.SetProperties("HEAL", 166, 184, 68, 30, WHITE, WHITE);
-    fightButton.Draw();
-    healButton.Draw();
     LCD.SetFontColor(BLACK);
     LCD.FillRectangle(86, 184, 68, 30);
     LCD.FillRectangle(166, 184, 68, 30);
+    fightButton.Draw();
+    healButton.Draw();
 
     // timer.draw();
     // timer.startCountdown;
