@@ -29,10 +29,10 @@ private:
 public:
     
     // Function that allows the user to heal one point in a turn
-    void heal(int health,) {
+    void heal(int health, int circleSpace, int xCoordHealth) {
     
-        ++health;
-        drawHealth();
+        ++health; // increases health by 1, 
+        drawHealth(circleSpace, health, xCoordHealth);
 
     }
 
@@ -40,18 +40,18 @@ public:
         if(isAI == 1){ // if Guy is attacking (assuming isAI)
             
         }
-        else{ // if Brutus is attacking
+        else { // if Brutus is attacking
 
         }
     }
     void drawCharacter() {
 
     }
-    void drawHealth(int circleSpace, int health, int xCoordHealth) {// Draw health circles
+    void drawHealth(int circleSpace, int maxHealth, int xCoordHealth) {// Draw health circles
         int dx = 0;
         int outerRadius = 9;
         int innerRadius = 7;
-        for (int i = 0; i < health; i++){
+        for (int i = 0; i < maxHealth; i++){
                 std::cout << dx;
                 LCD.SetFontColor(BLACK); // set outer edge (BLACK)
                 LCD.DrawCircle(xCoordHealth + dx, 10, outerRadius);
