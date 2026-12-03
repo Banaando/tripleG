@@ -38,7 +38,7 @@ public:
 
     }
 
-    void attack(int xCoordSprite, int isAI, int health, int circleSpace, int xCoordHealth, int yCoordSprite) {
+    void attack(int xCoordSprite, int isAI, int yCoordSprite, int health) {
         int yspot = rand() % 100;
         int xguy = 300;
         int xbrutus = 10;
@@ -54,16 +54,17 @@ public:
                 LCD.Clear();
                 
                 drawCharacter();
-                drawHealth(circleSpace, health, xCoordHealth);
+                drawScene();
+                drawHealth();
                 
                 xguy = xguy - 3;
                 LCD.SetFontColor(YELLOW);
                 LCD.DrawCircle(xguy, yspot, 10);
                 LCD.SetFontColor(ORANGE);
                 LCD.FillCircle(xguy, yspot, 10);
-                Sleep(0.5);
-
+                
                 LCD.Update();
+                Sleep(0.5);
             }
 
             if(yCoordSprite = yspot){
@@ -72,7 +73,8 @@ public:
             else{
                 LCD.Clear();
                 drawCharacter();
-                drawHealth(circleSpace, health, xCoordHealth);
+                drawScene();
+                drawHealth();
 
                 LCD.Update();
             }
@@ -90,15 +92,15 @@ public:
                 LCD.Clear();
                 
                 drawCharacter();
-                drawHealth(circleSpace, health, xCoordHealth);
+                drawHealth();
                 
                 xbrutus = xbrutus + 3;
                 LCD.SetFontColor(GRAY);
                 LCD.DrawCircle(xguy, yspot, 10);
                 LCD.SetFontColor(RED);
                 LCD.FillCircle(xguy, yspot, 10);
-                LCD.Update();
                 Sleep(0.5);
+                LCD.Update();
             }
             if(yCoordSprite = yspot){
                 health--;
@@ -106,7 +108,7 @@ public:
             else{
                 LCD.Clear();
                 drawCharacter();
-                drawHealth(circleSpace, health, xCoordHealth);
+                drawHealth();
 
                 LCD.Update();
             }
