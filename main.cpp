@@ -25,6 +25,7 @@ private:
     int xCoordHealth;
     int xCoordSprite;
     int maxHealth;
+    int newTHing;
 
 public:
     
