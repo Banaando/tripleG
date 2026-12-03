@@ -24,6 +24,7 @@ private:
     int health;
     int xCoordHealth;
     int xCoordSprite;
+    int yCoordSprite;
     int maxHealth;
 
 public:
@@ -41,7 +42,7 @@ public:
             
         }
         else{ // if Brutus is attacking
-
+            
         }
     }
     void drawCharacter() {
@@ -139,7 +140,7 @@ void displayHomeScreen() {
     } else if (instructionsButton.Pressed(x, y, 0) == 1) {
         displayInstructions();
     } else if (statsButton.Pressed(x, y, 0) == 1) {
-        displaStatistics();
+        displayStatistics();
     } else if (creditsButton.Pressed(x, y, 0) == 1) {
         displayCredits();
     }
