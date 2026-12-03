@@ -36,9 +36,39 @@ public:
 
     }
 
-    void attack(int xCoordSprite, int isAI) {
+    void attack(int xCoordSprite, int isAI, int health, int circleSpace, int xCoordHealth, int yCoordSprite) {
+        int yspot = rand() % 100;
+        int xguy = 300;
+        int xbrutus = 10;
+        
         if(isAI == 1){ // if Guy is attacking (assuming isAI)
+            LCD.SetFontColor(ORANGE);
+            LCD.DrawCircle(xguy, yspot, 10);
+            LCD.FillCircle(xguy, yspot, 10);
             
+            while(xguy > xbrutus){ 
+                LCD.Clear();
+                
+                drawCharacter();
+                drawHealth(circleSpace, health, xCoordHealth);
+                
+                xguy = xguy - 3;
+                LCD.SetFontColor(ORANGE);
+                LCD.DrawCircle(xguy, yspot, 10);
+                LCD.FillCircle(xguy, yspot, 10);
+                Sleep(0.5);
+            }
+
+            if(xguy = 10){
+                if(yCoordSprite = yspot){
+                    health--;
+                }
+                else{
+                LCD.Clear();
+                drawCharacter();
+                drawHealth(circleSpace, health, xCoordHealth);
+                }
+            }
         }
         else { // if Brutus is attacking
 
