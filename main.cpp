@@ -45,7 +45,7 @@ public:
         }
     }
     void drawCharacter() {
-
+        sprite.Draw(xCoordSprite, 120);
     }
     void drawHealth(int circleSpace, int maxHealth, int xCoordHealth) {// Draw health circles
         int dx = 0;
