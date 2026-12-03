@@ -42,7 +42,8 @@ public:
             
         }
         else { // if Brutus is attacking
-
+            LCD.SetFontColor(BLACK);
+            LCD.FillRectangle()
         }
     }
     void drawCharacter() {
@@ -89,8 +90,16 @@ void drawScene() {
     guyFieri.drawCharacter();
     brutus.drawHealth(18);
     guyFieri.drawHealth(-18);
-    // fightButton.draw();
-    // healButton.draw();
+    FEHIcon::Icon fightButton;
+    FEHIcon::Icon healButton;
+    fightButton.SetProperties("FIGHT", 86, 184, 68, 30, WHITE, WHITE);
+    healButton.SetProperties("HEAL", 166, 184, 68, 30, WHITE, WHITE);
+    fightButton.Draw();
+    healButton.Draw();
+    LCD.SetFontColor(BLACK);
+    LCD.FillRectangle(86, 184, 68, 30);
+    LCD.FillRectangle(166, 184, 68, 30);
+
     // timer.draw();
     // timer.startCountdown;
     // // Wait for user to click
