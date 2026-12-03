@@ -29,7 +29,7 @@ private:
 public:
     
     // Function that allows the user to heal one point in a turn
-    void heal(int health) {
+    void heal(int health,) {
     
         ++health;
         drawHealth();
