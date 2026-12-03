@@ -47,6 +47,7 @@ public:
             LCD.DrawCircle(xguy, yspot, 10);
             LCD.SetFontColor(ORANGE);
             LCD.FillCircle(xguy, yspot, 10);
+            LCD.Update();
             
             while(xguy > xbrutus){ 
                 LCD.Clear();
@@ -60,24 +61,29 @@ public:
                 LCD.SetFontColor(ORANGE);
                 LCD.FillCircle(xguy, yspot, 10);
                 Sleep(0.5);
+
+                LCD.Update();
             }
 
-            if(xguy = xbrutus){
-                if(yCoordSprite = yspot){
-                    health--;
-                }
-                else{
+            if(yCoordSprite = yspot){
+                health--;
+            }
+            else{
                 LCD.Clear();
                 drawCharacter();
                 drawHealth(circleSpace, health, xCoordHealth);
-                }
+
+                LCD.Update();
             }
+            
         }
         else { // if Brutus is attacking
             LCD.SetFontColor(GRAY);
             LCD.DrawCircle(xguy, yspot, 10);
             LCD.SetFontColor(RED);
             LCD.FillCircle(xguy, yspot, 10);
+
+            LCD.Update();
 
             while(xbrutus < xguy){ 
                 LCD.Clear();
@@ -90,7 +96,18 @@ public:
                 LCD.DrawCircle(xguy, yspot, 10);
                 LCD.SetFontColor(RED);
                 LCD.FillCircle(xguy, yspot, 10);
+                LCD.Update();
                 Sleep(0.5);
+            }
+            if(yCoordSprite = yspot){
+                health--;
+            }
+            else{
+                LCD.Clear();
+                drawCharacter();
+                drawHealth(circleSpace, health, xCoordHealth);
+
+                LCD.Update();
             }
         }
     }
