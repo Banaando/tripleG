@@ -8,12 +8,33 @@
 #include "FEHLCD.h"
 #include "FEHUtility.h"
 #include "FEHImages.h"
+#include <iostream>
 
 void displayHomeScreen();
 void displayStatistics();
 void displayInstructions();
 void displayCredits();
 void drawReturnToMenu();
+
+FEHImage background("images/homeBackground.png");
+
+class Timer {
+    private:
+        FEHImage sprite;
+        int currentTime;
+        int iconX, iconY;
+    public:
+        Timer(std::string imagePath):
+            sprite(imagePath.c_str()),
+            iconX(134),
+            iconY(3)
+        {}
+        void drawTimer(float time) {
+            currentTime = time; // Intentionally truncate
+            sprite.Draw(iconX, iconY);
+            LCD.WriteAt(currentTime, iconX + 30, iconY);
+        }
+};
 
 class Character {
 private:
@@ -140,7 +161,63 @@ public:
         }
     }
 };
-FEHImage background("images/homeBackground.png");
+
+class MainGameController {
+    private:
+        Character player, computer;
+        int displayButtons;
+        float currentTime;
+        FEHIcon::Icon fightButton, healButton;
+        Timer timer;
+
+    public:
+        MainGameController():
+            player("images/brutus.png", 5, 10, 1, 73, 18, 0),
+            computer("images/guyfieri.png", 5, 308, 250, 64, -18, 1),
+            displayButtons(true),
+            timer("images/timer.png")
+        {}
+
+        void mainGameLoop() {
+            // Begin 15 second timer
+            double startTime = TimeNow();
+            int showButtons = 1;
+            float x, y;
+            currentTime = 15 - (TimeNow() - startTime);
+            while (currentTime > 0) {
+                renderFrame(player, computer, showButtons);
+                Sleep(.016);
+                if (fightButton.Pressed(x, y, 0) == 1) {
+                    LCD.Write("WOW!");
+                } else if (healButton.Pressed(x, y, 0) == 1) {
+                    LCD.WriteRC("COOL!", 2, 4);
+                }
+                currentTime = 15 - (TimeNow() - startTime);
+            }
+            LCD.Write("Dumbass");
+        }
+
+        void renderFrame(Character player, Character computer, int displayButtons) {
+            LCD.Clear();
+            LCD.SetFontColor(WHITE);
+            background.Draw(0, 0);
+            player.drawCharacter();
+            computer.drawCharacter();
+            player.drawHealth();
+            computer.drawHealth();
+            timer.drawTimer(currentTime);
+            if (displayButtons) {
+                fightButton.SetProperties("FIGHT", 86, 184, 68, 30, WHITE, WHITE);
+                healButton.SetProperties("HEAL", 166, 184, 68, 30, WHITE, WHITE);
+                LCD.SetFontColor(BLACK);
+                LCD.FillRectangle(86, 184, 68, 30);
+                LCD.FillRectangle(166, 184, 68, 30);
+                fightButton.Draw();
+                healButton.Draw();
+            }
+            LCD.Update();
+        }
+};
 
 void displayHomeScreen() {
     LCD.Clear();
@@ -177,8 +254,8 @@ void displayHomeScreen() {
         while (!LCD.Touch(&x, &y));
         while (LCD.Touch(&x, &y));
         if (playButton.Pressed(x, y, 0) == 1) {
-            MainGameController game();
-            buttonPressed = 1;
+            MainGameController game;
+            game.mainGameLoop();
         } else if (instructionsButton.Pressed(x, y, 0) == 1) {
             displayInstructions();
             buttonPressed = 1;
@@ -192,79 +269,6 @@ void displayHomeScreen() {
     }
     
 }
-
-class MainGameController {
-    private:
-        Character player, computer;
-        int displayButtons;
-        FEHIcon::Icon fightButton, healButton;
-        Timer timer;
-
-    public:
-        MainGameController():
-            player("images/brutus.png", 5, 10, 1, 73, 18, 0),
-            computer("images/guyfieri.png", 5, 308, 250, 64, -18, 1),
-            displayButtons(true),
-            timer("images/PLACEHOLDER.png")
-        {}
-
-        void startGame() {
-            // Initialize both brutus and guy fieri and start the main game loop 
-        }
-
-        void mainGameLoop(Character player, Character computer, FEHIcon::Icon fightButton, FEHIcon::Icon healButton) {
-            // Begin 15 second timer
-            double startTime = TimeNow();
-            int showButtons = 1;
-            float x, y;
-            while (TimeNow() - startTime < 15) {
-                renderFrame(player, computer, showButtons);
-                Sleep(.016);
-                if (fightButton.Pressed(x, y, 0) == 1) {
-                    startGame();
-                } else if (healButton.Pressed(x, y, 0) == 1) {
-                    displayInstructions();
-                }
-            }
-        }
-
-        void renderFrame(Character player, Character computer, int displayButtons) {
-            LCD.Clear();
-            LCD.SetFontColor(WHITE);
-            background.Draw(0, 0);
-            player.drawCharacter();
-            computer.drawCharacter();
-            player.drawHealth();
-            computer.drawHealth();
-            if (displayButtons) {
-                fightButton.SetProperties("FIGHT", 86, 184, 68, 30, WHITE, WHITE);
-                healButton.SetProperties("HEAL", 166, 184, 68, 30, WHITE, WHITE);
-                LCD.SetFontColor(BLACK);
-                LCD.FillRectangle(86, 184, 68, 30);
-                LCD.FillRectangle(166, 184, 68, 30);
-                fightButton.Draw();
-                healButton.Draw();
-            }
-            LCD.Update();
-        }
-};
-
-class Timer {
-    private:
-        FEHImage sprite;
-        int currentTime;
-        int iconX, iconY;
-    public:
-        Timer(std::string imagePath):
-            sprite(imagePath.c_str()),
-            iconX(149),
-            iconY(3)
-        {}
-        void drawTimer(float time) {
-            currentTime = time; // Intentionally truncate
-
-        }
-};
 
 void displayStatistics() {
     LCD.Clear();
