@@ -13,107 +13,117 @@ void displayHomeScreen();
 void displayStatistics();
 void displayInstructions();
 void displayCredits();
-void drawScene();
 void drawReturnToMenu();
 
 class Character {
 private:
-    // Data members (variables) - private by default
     FEHImage sprite;
-    int isAI;
     int health;
-    int xCoordHealth;
+    int maxHealth;
     int xCoordSprite;
     int yCoordSprite;
-    int maxHealth;
+    int xCoordHealth;
+    int yCoordHealth;
     int circleSpacing;
+    int isAI;
 
 public:
+    // Constructor: initializes the object when created
+    Character(std::string spritePath, int health, int xCoordHealth, int xCoordSprite, int yCoordSprite, int circleSpace, int isAI) : 
+        sprite(spritePath.c_str()),
+        health(health),
+        maxHealth(health),
+        xCoordSprite(xCoordSprite),
+        yCoordSprite(yCoordSprite),
+        xCoordHealth(xCoordHealth),
+        yCoordHealth(10),
+        circleSpacing(circleSpace),
+        isAI(isAI)
+    {}
     
     // Function that allows the user to heal one point in a turn
     void heal() {
-    
-        ++health; // increases health by 1, 
+        if (health < maxHealth) {
+            health++;
+        }
         drawHealth();
 
     }
 
-    void attack(int xCoordSprite, int isAI, int yCoordSprite, int health) {
-        int yspot = rand() % 100;
-        int xguy = 300;
-        int xbrutus = 10;
+    // void attack(int xCoordSprite, int isAI, int yCoordSprite, int health) {
+    //     int yspot = rand() % 100;
+    //     int xguy = 300;
+    //     int xbrutus = 10;
         
-        if(isAI == 1){ // if Guy is attacking (assuming isAI)
-            LCD.SetFontColor(YELLOW);
-            LCD.DrawCircle(xguy, yspot, 10);
-            LCD.SetFontColor(ORANGE);
-            LCD.FillCircle(xguy, yspot, 10);
-            LCD.Update();
+    //     if(isAI == 1){ // if Guy is attacking (assuming isAI)
+    //         LCD.SetFontColor(YELLOW);
+    //         LCD.DrawCircle(xguy, yspot, 10);
+    //         LCD.SetFontColor(ORANGE);
+    //         LCD.FillCircle(xguy, yspot, 10);
+    //         LCD.Update();
             
-            while(xguy > xbrutus){ 
-                LCD.Clear();
+    //         while(xguy > xbrutus){ 
+    //             LCD.Clear();
                 
-                drawCharacter();
-                drawScene();
-                drawHealth();
+    //             drawCharacter();
+    //             drawHealth();
                 
-                xguy = xguy - 3;
-                LCD.SetFontColor(YELLOW);
-                LCD.DrawCircle(xguy, yspot, 10);
-                LCD.SetFontColor(ORANGE);
-                LCD.FillCircle(xguy, yspot, 10);
+    //             xguy = xguy - 3;
+    //             LCD.SetFontColor(YELLOW);
+    //             LCD.DrawCircle(xguy, yspot, 10);
+    //             LCD.SetFontColor(ORANGE);
+    //             LCD.FillCircle(xguy, yspot, 10);
                 
-                LCD.Update();
-                Sleep(0.5);
-            }
+    //             LCD.Update();
+    //             Sleep(0.5);
+    //         }
 
-            if(yCoordSprite = yspot){
-                health--;
-            }
-            else{
-                LCD.Clear();
-                drawCharacter();
-                drawScene();
-                drawHealth();
+    //         if(yCoordSprite = yspot){
+    //             health--;
+    //         }
+    //         else{
+    //             LCD.Clear();
+    //             drawCharacter();
+    //             drawHealth();
 
-                LCD.Update();
-            }
+    //             LCD.Update();
+    //         }
             
-        }
-        else { // if Brutus is attacking
-            LCD.SetFontColor(GRAY);
-            LCD.DrawCircle(xguy, yspot, 10);
-            LCD.SetFontColor(RED);
-            LCD.FillCircle(xguy, yspot, 10);
+    //     }
+    //     else { // if Brutus is attacking
+    //         LCD.SetFontColor(GRAY);
+    //         LCD.DrawCircle(xguy, yspot, 10);
+    //         LCD.SetFontColor(RED);
+    //         LCD.FillCircle(xguy, yspot, 10);
 
-            LCD.Update();
+    //         LCD.Update();
 
-            while(xbrutus < xguy){ 
-                LCD.Clear();
+    //         while(xbrutus < xguy){ 
+    //             LCD.Clear();
                 
-                drawCharacter();
-                drawHealth();
+    //             drawCharacter();
+    //             drawHealth();
                 
-                xbrutus = xbrutus + 3;
-                LCD.SetFontColor(GRAY);
-                LCD.DrawCircle(xguy, yspot, 10);
-                LCD.SetFontColor(RED);
-                LCD.FillCircle(xguy, yspot, 10);
-                Sleep(0.5);
-                LCD.Update();
-            }
-            if(yCoordSprite = yspot){
-                health--;
-            }
-            else{
-                LCD.Clear();
-                drawCharacter();
-                drawHealth();
+    //             xbrutus = xbrutus + 3;
+    //             LCD.SetFontColor(GRAY);
+    //             LCD.DrawCircle(xguy, yspot, 10);
+    //             LCD.SetFontColor(RED);
+    //             LCD.FillCircle(xguy, yspot, 10);
+    //             Sleep(0.5);
+    //             LCD.Update();
+    //         }
+    //         if(yCoordSprite = yspot){
+    //             health--;
+    //         }
+    //         else{
+    //             LCD.Clear();
+    //             drawCharacter();
+    //             drawHealth();
 
-                LCD.Update();
-            }
-        }
-    }
+    //             LCD.Update();
+    //         }
+    //     }
+    // }
     void drawCharacter() {
         sprite.Draw(xCoordSprite, yCoordSprite);
     }
@@ -121,76 +131,26 @@ public:
         int dx = 0;
         int outerRadius = 9;
         int innerRadius = 7;
-        for (int i = 0; i < maxHealth; i++){
-                std::cout << dx;
+        for (int i = 0; i < health; i++){
                 LCD.SetFontColor(BLACK); // set outer edge (BLACK)
-                LCD.DrawCircle(xCoordHealth + dx, 10, outerRadius);
-                LCD.FillCircle(xCoordHealth + dx, 10, outerRadius);
+                LCD.FillCircle(xCoordHealth + dx, yCoordHealth, outerRadius);
                 LCD.SetFontColor(RED); // set inner circle (RED)
-                LCD.DrawCircle(xCoordHealth + dx, 10, innerRadius);
-                LCD.FillCircle(xCoordHealth + dx, 10, innerRadius);
+                LCD.FillCircle(xCoordHealth + dx, yCoordHealth, innerRadius);
                 dx += circleSpacing;
-                LCD.Update();
         }
     }
-    // Constructor: initializes the object when created
-    Character(std::string spritePath, int health, int xCoordHealth, int xCoordSprite, int yCoordSprite, int circleSpace, int isAI) : 
-        sprite(spritePath.c_str())
-    {
-        this->health = health;
-        this->xCoordHealth = xCoordHealth;
-        this->xCoordSprite = xCoordSprite;
-        this->isAI = isAI;
-        this->maxHealth = health;
-        this->circleSpacing = circleSpace;
-        this->yCoordSprite = yCoordSprite;
-    }
-
 };
-
 FEHImage background("images/homeBackground.png");
-
-void drawScene() {
-    LCD.Clear();
-    LCD.SetFontColor(WHITE);
-    background.Draw(0, 0);
-    Character brutus("images/brutus.png", 5, 10, 1, 73, 18, 0);
-    Character guyFieri("images/guyfieri.png", 5, 308, 250, 64, -18, 1);
-    brutus.drawCharacter();
-    guyFieri.drawCharacter();
-    brutus.drawHealth();
-    guyFieri.drawHealth();
-    FEHIcon::Icon fightButton;
-    FEHIcon::Icon healButton;
-    fightButton.SetProperties("FIGHT", 86, 184, 68, 30, WHITE, WHITE);
-    healButton.SetProperties("HEAL", 166, 184, 68, 30, WHITE, WHITE);
-    LCD.SetFontColor(BLACK);
-    LCD.FillRectangle(86, 184, 68, 30);
-    LCD.FillRectangle(166, 184, 68, 30);
-    fightButton.Draw();
-    healButton.Draw();
-
-    // timer.draw();
-    // timer.startCountdown;
-    // // Wait for user to click
-    // if (fight button clicked) {
-    //     brutus.fight();
-    // } else {
-    //     brutus.heal();
-    // }
-
-}
 
 void displayHomeScreen() {
     LCD.Clear();
-    int x, y;
+    float x, y;
     LCD.SetFontColor(WHITE);
     
     background.Draw(0, 0);
     FEHImage logo("images/homeLogo.png");
     logo.Draw(126, 74);
 
-    char button_labels[4][20] = {"Start Game", "Statistics", "Instructions", "Credits"};
     FEHIcon::Icon playButton;
     FEHIcon::Icon instructionsButton;
     FEHIcon::Icon statsButton;
@@ -212,18 +172,99 @@ void displayHomeScreen() {
     creditsButton.Draw();
     LCD.SetFontScale(1.0);
 
-    while (!LCD.Touch(&x, &y));
-    while (LCD.Touch(&x, &y));
-    if (playButton.Pressed(x, y, 0) == 1) {
-        drawScene();
-    } else if (instructionsButton.Pressed(x, y, 0) == 1) {
-        displayInstructions();
-    } else if (statsButton.Pressed(x, y, 0) == 1) {
-        displayStatistics();
-    } else if (creditsButton.Pressed(x, y, 0) == 1) {
-        displayCredits();
+    int buttonPressed = 0;
+    while (!buttonPressed) {
+        while (!LCD.Touch(&x, &y));
+        while (LCD.Touch(&x, &y));
+        if (playButton.Pressed(x, y, 0) == 1) {
+            MainGameController game();
+            buttonPressed = 1;
+        } else if (instructionsButton.Pressed(x, y, 0) == 1) {
+            displayInstructions();
+            buttonPressed = 1;
+        } else if (statsButton.Pressed(x, y, 0) == 1) {
+            displayStatistics();
+            buttonPressed = 1;
+        } else if (creditsButton.Pressed(x, y, 0) == 1) {
+            displayCredits();
+            buttonPressed = 1;
+        }
     }
+    
 }
+
+class MainGameController {
+    private:
+        Character player, computer;
+        int displayButtons;
+        FEHIcon::Icon fightButton, healButton;
+        Timer timer;
+
+    public:
+        MainGameController():
+            player("images/brutus.png", 5, 10, 1, 73, 18, 0),
+            computer("images/guyfieri.png", 5, 308, 250, 64, -18, 1),
+            displayButtons(true),
+            timer("images/PLACEHOLDER.png")
+        {}
+
+        void startGame() {
+            // Initialize both brutus and guy fieri and start the main game loop 
+        }
+
+        void mainGameLoop(Character player, Character computer, FEHIcon::Icon fightButton, FEHIcon::Icon healButton) {
+            // Begin 15 second timer
+            double startTime = TimeNow();
+            int showButtons = 1;
+            float x, y;
+            while (TimeNow() - startTime < 15) {
+                renderFrame(player, computer, showButtons);
+                Sleep(.016);
+                if (fightButton.Pressed(x, y, 0) == 1) {
+                    startGame();
+                } else if (healButton.Pressed(x, y, 0) == 1) {
+                    displayInstructions();
+                }
+            }
+        }
+
+        void renderFrame(Character player, Character computer, int displayButtons) {
+            LCD.Clear();
+            LCD.SetFontColor(WHITE);
+            background.Draw(0, 0);
+            player.drawCharacter();
+            computer.drawCharacter();
+            player.drawHealth();
+            computer.drawHealth();
+            if (displayButtons) {
+                fightButton.SetProperties("FIGHT", 86, 184, 68, 30, WHITE, WHITE);
+                healButton.SetProperties("HEAL", 166, 184, 68, 30, WHITE, WHITE);
+                LCD.SetFontColor(BLACK);
+                LCD.FillRectangle(86, 184, 68, 30);
+                LCD.FillRectangle(166, 184, 68, 30);
+                fightButton.Draw();
+                healButton.Draw();
+            }
+            LCD.Update();
+        }
+};
+
+class Timer {
+    private:
+        FEHImage sprite;
+        int currentTime;
+        int iconX, iconY;
+    public:
+        Timer(std::string imagePath):
+            sprite(imagePath.c_str()),
+            iconX(149),
+            iconY(3)
+        {}
+        void drawTimer(float time) {
+            currentTime = time; // Intentionally truncate
+
+        }
+};
 
 void displayStatistics() {
     LCD.Clear();
@@ -275,7 +316,7 @@ void drawReturnToMenu() {
     FEHIcon::Icon returnToMenu;
     returnToMenu.SetProperties("Return to main menu", 13, 205, 240, 30, GREEN, WHITE);
     returnToMenu.Draw();
-    int x, y;
+    float x, y;
     while (true) {
         while (!LCD.Touch(&x, &y));
         while (LCD.Touch(&x, &y));
