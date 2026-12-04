@@ -71,10 +71,15 @@ public:
 
     }
 
-    // void attack(int xCoordSprite, int isAI, int yCoordSprite, int health) {
+    // void fight() {
     //     int yspot = rand() % 100;
     //     int xguy = 300;
     //     int xbrutus = 10;
+    //     if (isAI) { // Player is attacking
+
+    //     } else {    // Computer is attacking
+
+    //     }
         
     //     if(isAI == 1){ // if Guy is attacking (assuming isAI)
     //         LCD.SetFontColor(YELLOW);
@@ -145,6 +150,7 @@ public:
     //         }
     //     }
     // }
+
     void drawCharacter() {
         sprite.Draw(xCoordSprite, yCoordSprite);
     }
@@ -188,13 +194,20 @@ class MainGameController {
                 renderFrame(player, computer, showButtons);
                 Sleep(.016);
                 if (fightButton.Pressed(x, y, 0) == 1) {
-                    LCD.Write("WOW!");
+                    // Give player vertical control over their character
+                    // Start a 3 second timer
+                    // Make it so hitting space shoots a projectile
+                    // If the projectile hits the computer, decrease its health by 1 and remove the projectile
+                    // Keep running this while timer hasn't run out or any projectiles are on the screen
                 } else if (healButton.Pressed(x, y, 0) == 1) {
-                    LCD.WriteRC("COOL!", 2, 4);
+                    // Give player vertical control over their character
+                    // Make computer shoot 3 projectiles
+                    // If the projectile hits the player, decrease their health by 1 and remove the projectile
+                    // Keep running this while timer hasn't run out or any projectiles are on the screen
                 }
                 currentTime = 15 - (TimeNow() - startTime);
             }
-            LCD.Write("Dumbass");
+            // Run the same fight sequence as in the else if statement
         }
 
         void renderFrame(Character player, Character computer, int displayButtons) {
