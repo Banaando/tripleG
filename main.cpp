@@ -9,6 +9,7 @@
 #include "FEHUtility.h"
 #include "FEHImages.h"
 #include "FEHKeyboard.h"
+#include "FEHRandom.h"
 #include <iostream>
 #include <vector>
 
@@ -18,7 +19,7 @@ void displayInstructions();
 void displayCredits();
 void drawReturnToMenu();
 
-FEHImage background("images/homeBackground.png");
+FEHImage background("images/gameBackground.png");
 
 class Timer {
     private:
@@ -57,6 +58,8 @@ private:
     int circleSpacing;
     int isAI;
     int spriteHeight;
+    double computerFightSequence[5]; // Contains time between the spawning of each projectile
+    int computerProjectileSpawnStatuses[5];
 
 public:
     // Constructor: initializes the object when created
@@ -70,7 +73,8 @@ public:
         yCoordHealth(10),
         circleSpacing(circleSpace),
         isAI(isAI),
-        spriteHeight(spriteHeight)
+        spriteHeight(spriteHeight),
+        computerProjectileSpawnStatuses({0})
     {}
 
     int getSpriteHeight() {
@@ -93,94 +97,13 @@ public:
         yCoordSprite = newYCoord;
     }
     
-    // Function that allows the user to heal one point in a turn
-    void heal() {
-        if (health < maxHealth) {
-            health++;
-        }
-        drawHealth();
-
+    int getHealth() {
+        return health;
     }
-
-    // void fight() {
-    //     int yspot = rand() % 100;
-    //     int xguy = 300;
-    //     int xbrutus = 10;
-    //     if (isAI) { // Player is attacking
-
-    //     } else {    // Computer is attacking
-
-    //     }
-        
-    //     if(isAI == 1){ // if Guy is attacking (assuming isAI)
-    //         LCD.SetFontColor(YELLOW);
-    //         LCD.DrawCircle(xguy, yspot, 10);
-    //         LCD.SetFontColor(ORANGE);
-    //         LCD.FillCircle(xguy, yspot, 10);
-    //         LCD.Update();
-            
-    //         while(xguy > xbrutus){ 
-    //             LCD.Clear();
-                
-    //             drawCharacter();
-    //             drawHealth();
-                
-    //             xguy = xguy - 3;
-    //             LCD.SetFontColor(YELLOW);
-    //             LCD.DrawCircle(xguy, yspot, 10);
-    //             LCD.SetFontColor(ORANGE);
-    //             LCD.FillCircle(xguy, yspot, 10);
-                
-    //             LCD.Update();
-    //             Sleep(0.5);
-    //         }
-
-    //         if(yCoordSprite = yspot){
-    //             health--;
-    //         }
-    //         else{
-    //             LCD.Clear();
-    //             drawCharacter();
-    //             drawHealth();
-
-    //             LCD.Update();
-    //         }
-            
-    //     }
-    //     else { // if Brutus is attacking
-    //         LCD.SetFontColor(GRAY);
-    //         LCD.DrawCircle(xguy, yspot, 10);
-    //         LCD.SetFontColor(RED);
-    //         LCD.FillCircle(xguy, yspot, 10);
-
-    //         LCD.Update();
-
-    //         while(xbrutus < xguy){ 
-    //             LCD.Clear();
-                
-    //             drawCharacter();
-    //             drawHealth();
-                
-    //             xbrutus = xbrutus + 3;
-    //             LCD.SetFontColor(GRAY);
-    //             LCD.DrawCircle(xguy, yspot, 10);
-    //             LCD.SetFontColor(RED);
-    //             LCD.FillCircle(xguy, yspot, 10);
-    //             Sleep(0.5);
-    //             LCD.Update();
-    //         }
-    //         if(yCoordSprite = yspot){
-    //             health--;
-    //         }
-    //         else{
-    //             LCD.Clear();
-    //             drawCharacter();
-    //             drawHealth();
-
-    //             LCD.Update();
-    //         }
-    //     }
-    // }
+    
+    void setHealth(int newHealth) {
+        health = newHealth;
+    }
 
     void drawCharacter() {
         sprite.Draw(xCoordSprite, yCoordSprite);
@@ -197,20 +120,48 @@ public:
                 dx += circleSpacing;
         }
     }
+
+    // Generate 5 random numbers between 0.1 and 0.75
+    void generateFightSequence() {
+        for (int i = 0; i < 5; i++) {
+            computerFightSequence[i] = Random.RandInt() / 16383.5 + 1;
+            std::cout << computerFightSequence[i] << ", ";
+        }
+    }
+
+    int getFightTime(int i) {
+        return computerFightSequence[i];
+    }
+
+    int projectileIsSpawned(int i) {
+        return computerProjectileSpawnStatuses[i];
+    }
+
+    void setProjectileSpawnStatus(int i, int status) {
+        computerProjectileSpawnStatuses[i] = status;
+    }
+
+    void resetProjectileSpawnStatus() {
+        for (int i = 0; i < 5; i++) {
+            computerProjectileSpawnStatuses[i] = 0;
+        }
+    }
 };
 
 class Projectile {
     private:
-    int xCoordProjectile;
-    int yCoordProjectile;
+    int xCoord;
+    int yCoord;
     int AIStatus;
     FEHImage sprite;
+    int isHidden;
 
     public:
-    Projectile(int xCoordProjectile, int yCoordProjectile, int isAI):
-            xCoordProjectile(xCoordProjectile),
-            yCoordProjectile(yCoordProjectile),
-            AIStatus(isAI)
+    Projectile(int xCoord, int yCoord, int isAI):
+            xCoord(xCoord),
+            yCoord(yCoord),
+            AIStatus(isAI),
+            isHidden(0)
         {
             if (isAI) {
                 sprite.Open("images/computerProjectile.png");
@@ -219,26 +170,34 @@ class Projectile {
             }
         }
         int isOnScreen() {
-            return getXCoordProjectile() > 0 && getXCoordProjectile() < 320;
+            return getXCoord() > 0 && getXCoord() < 320;
         }
         void drawProjectile() {
-            sprite.Draw(xCoordProjectile, yCoordProjectile);
+            sprite.Draw(xCoord, yCoord);
         }
-        int getXCoordProjectile() {
-            return xCoordProjectile;
+        int getXCoord() {
+            return xCoord;
         }
-        int getYCoordProjectile() {
-            return yCoordProjectile;
+        int getYCoord() {
+            return yCoord;
         }
-        void setXCoordProjectile(int newXCoordProjectile) {
-            xCoordProjectile = newXCoordProjectile;
-            std::cout << xCoordProjectile;
+        void setXCoord(int newXCoord) {
+            xCoord = newXCoord;
         }
-        void setYCoordProjectile(int newYCoordProjectile) {
-            yCoordProjectile = newYCoordProjectile;
+        void setYCoord(int newYCoord) {
+            yCoord = newYCoord;
         }
         int isAI() {
             return AIStatus;
+        }
+        void hide() {
+            isHidden = 1;
+        }
+        void unhide() {
+            isHidden = 0;
+        }
+        int getIsHidden() {
+            return isHidden;
         }
 };
 
@@ -252,6 +211,8 @@ class MainGameController {
         std::vector<Key> upKeys;
         std::vector<Key> downKeys;
         std::vector<Projectile> projectiles;
+        int projectilesOnScreen;
+        int computerDirection;
 
     public:
         MainGameController():
@@ -267,71 +228,70 @@ class MainGameController {
         void mainGameLoop() {
             // Begin 15 second timer
             double startTime = TimeNow();
-            int showButtons = 1;
+            displayButtons = 1;
             float x, y;
+            computer.generateFightSequence();
             currentTime = 15 - (TimeNow() - startTime);
             timer.setTime(currentTime);
-            while (currentTime > 0) {
-                renderFrame(player, computer, showButtons);
+            while (!isGameOver()) {
+                renderFrame(player, computer);
                 int userClicked = LCD.Touch(&x, &y, false);
                 if (fightButton.Pressed(x, y, 0) == 1 && userClicked) {
-                    std::cout << "fight button pressed";
-                    showButtons = 0;
-                    double fightStartTime = TimeNow();
-                    double fightCurrentTime = 4 - (TimeNow() - fightStartTime);
-                    int isSpaceStillPressed = 0;
-                    timer.setTime(fightCurrentTime);
-                    int projectilesOnScreen = 0;
-                    while (fightCurrentTime > 0 || projectilesOnScreen) {
-                        if (Keyboard.isPressed(KEY_SPACE) && !isSpaceStillPressed && fightCurrentTime > 0) {
-                            isSpaceStillPressed = 1;
-                        } else if (!Keyboard.isPressed(KEY_SPACE) && isSpaceStillPressed && fightCurrentTime > 0) {
-                            isSpaceStillPressed = 0;
-                            projectiles.push_back(Projectile(106, player.getYCoordSpite() + (player.getSpriteHeight() / 2), 0));
-                        } else if (Keyboard.areAnyPressed(upKeys)) {
-                            player.setYCoordSprite(player.getYCoordSpite() - 3);
-                        } else if (Keyboard.areAnyPressed(downKeys)) {
-                            player.setYCoordSprite(player.getYCoordSpite() + 3);
-                        } 
-                        fightCurrentTime = 3 - (TimeNow() - fightStartTime);
-                        timer.setTime(fightCurrentTime);
-                        projectilesOnScreen = 0;
-                        for (int i = 0; i < projectiles.size(); i++) {
-                            Projectile* p = &projectiles[i];
-                            if ((*p).isOnScreen()) {
-                                projectilesOnScreen = 1;
-                                int newXCoord;
-                                if ((*p).isAI()) {
-                                    newXCoord = (*p).getXCoordProjectile() - 5;
-                                } else {
-                                    newXCoord = (*p).getXCoordProjectile() + 5;
-                                }
-                                (*p).setXCoordProjectile(newXCoord);
-
-                                // Detect to see if a projectile has hit the computer or player and remove health + projectile accordingly
-                                
-                            }
-                        }
-                        
-                        renderFrame(player, computer, showButtons);
+                    displayButtons = 0;
+                    projectilesOnScreen = 0;
+                    randomizeInitialMovementDirection();
+                    playerFightSequence();
+                    if (isGameOver()) {
+                        break;
                     }
+                    projectiles.empty();
+                    projectilesOnScreen = 0;
+                    // Guy Fieri Fight Sequence
+                    randomizeInitialMovementDirection();
+                    computerFightSequence();
+                    if (isGameOver()) {
+                        break;
+                    }
+                    computer.generateFightSequence();
+                    projectiles.empty();
+                    projectilesOnScreen = 0;
                     // Keep running this while timer hasn't run out or any projectiles are on the screen
-                    showButtons = 1;
+                    displayButtons = 1;
                     startTime = TimeNow();
                     player.setYCoordSprite(73);
                 } else if (healButton.Pressed(x, y, 0) == 1 && userClicked) {
-                    // Give player vertical control over their character
-                    // Make computer shoot 3 projectiles
-                    // If the projectile hits the player, decrease their health by 1 and remove the projectile
-                    // Keep running this while timer hasn't run out or any projectiles are on the screen
+                    displayButtons = 0;
+                    player.setHealth(player.getHealth() + 1);
+                    randomizeInitialMovementDirection();
+                    computerFightSequence();
+                    if (isGameOver()) {
+                        break;
+                    }
+                    displayButtons = 1;
+                    startTime = TimeNow();
+                    player.setYCoordSprite(73);
+                }
+                if (currentTime <= 0) {
+                    displayButtons = 0;
+                    randomizeInitialMovementDirection();
+                    computerFightSequence();
+                    if (isGameOver()) {
+                        break;
+                    }
+                    displayButtons = 1;
+                    startTime = TimeNow();
+                    player.setYCoordSprite(73);
                 }
                 currentTime = 15 - (TimeNow() - startTime);
                 timer.setTime(currentTime);
             }
-            // Run the same fight sequence as in the else if statement
         }
 
-        void renderFrame(Character player, Character computer, int displayButtons) {
+        int isGameOver() {
+            return player.getHealth() <= 0 || computer.getHealth() <= 0;
+        }
+
+        void renderFrame(Character player, Character computer) {
             LCD.Clear();
             LCD.SetFontColor(WHITE);
             background.Draw(0, 0);
@@ -341,7 +301,7 @@ class MainGameController {
             computer.drawHealth();
             timer.drawTimer();
             for (int i = 0; i < projectiles.size(); i++) {
-                if (projectiles[i].isOnScreen()) {
+                if (projectiles[i].isOnScreen() && !projectiles[i].getIsHidden()) {
                     projectiles[i].drawProjectile();
                 }
             }
@@ -356,6 +316,123 @@ class MainGameController {
             }
             LCD.Update();
             Sleep(0.016);
+        }
+
+        void playerFightSequence() {
+            std::cout << "fight button pressed";
+            double fightStartTime = TimeNow();
+            double fightCurrentTime = 4 - (TimeNow() - fightStartTime);
+            int isSpaceStillPressed = 0;
+            timer.setTime(fightCurrentTime);
+            int numProjectiles = 0;
+            while (fightCurrentTime > 0 || projectilesOnScreen) {
+                if (Keyboard.isPressed(KEY_SPACE) && !isSpaceStillPressed && fightCurrentTime > 0) {
+                    isSpaceStillPressed = 1;
+                } else if (!Keyboard.isPressed(KEY_SPACE) && isSpaceStillPressed && fightCurrentTime > 0 && numProjectiles < 2) {
+                    isSpaceStillPressed = 0;
+                    projectiles.push_back(Projectile(106, player.getYCoordSpite() + (player.getSpriteHeight() / 2), 0));
+                    numProjectiles++;
+                }
+                respondToKeyboard();
+                updateComputerPosition();
+                fightCurrentTime = 3 - (TimeNow() - fightStartTime);
+                timer.setTime(fightCurrentTime);
+                projectilesOnScreen = 0;
+                updateProjectiles();
+                renderFrame(player, computer);
+            }
+        }
+
+        void updateComputerPosition() {
+            if (computerDirection) {
+                // 1 = up
+                computerDirection = !(computer.getYCoordSpite() <= 0);
+                if (computer.getYCoordSpite() <= 0) {
+                    computerDirection = 0;
+                } else {
+                    computer.setYCoordSprite(computer.getYCoordSpite() - 5);
+                }
+            } else {
+                // 0 = down
+                if (computer.getYCoordSpite() >= 129) {
+                    computerDirection = 1;
+                } else {
+                    computer.setYCoordSprite(computer.getYCoordSpite() + 5);
+                }
+            }
+        }
+
+        void computerFightSequence() {
+            int numProjectilesFired = 0;
+            double fightStartTime = TimeNow();
+            double fightCurrentTime = TimeNow() - fightStartTime;
+            while (numProjectilesFired < 5 || projectilesOnScreen) {
+                // Spawn any projectiles that need spawning on this frame
+                for (int i = 0; i < 5; i++) {
+                    if (fightCurrentTime >= computer.getFightTime(i) && !computer.projectileIsSpawned(i)) {
+                        int projYCoord = Random.RandInt() / 168.0358974 + 25;
+                        projectiles.push_back(Projectile(250, projYCoord, 1));
+                        computer.setProjectileSpawnStatus(i, 1);
+                        numProjectilesFired++;
+                    }
+                    
+                }
+                respondToKeyboard();
+                projectilesOnScreen = 0;
+                // Move every projectile on screen and check for collision
+                updateComputerPosition();
+                updateProjectiles();
+                fightCurrentTime = TimeNow() - fightStartTime;
+                renderFrame(player, computer);
+            }
+            computer.resetProjectileSpawnStatus();
+        }
+
+        void respondToKeyboard() {
+            if (Keyboard.areAnyPressed(upKeys)) {
+                if (player.getYCoordSpite() > 0) {
+                    player.setYCoordSprite(player.getYCoordSpite() - 8);
+                }
+            } else if (Keyboard.areAnyPressed(downKeys)) {
+                if (player.getYCoordSpite() < 240 - 94) {
+                    player.setYCoordSprite(player.getYCoordSpite() + 8);
+                }
+            }
+        }
+
+        void updateProjectiles() {
+            for (int i = 0; i < projectiles.size(); i++) {
+                Projectile* p = &projectiles[i];
+                if ((*p).isOnScreen()) {
+                    projectilesOnScreen = 1;
+                    int newXCoord;
+                    if ((*p).isAI()) {
+                        newXCoord = (*p).getXCoord() - 8;
+                    } else {
+                        newXCoord = (*p).getXCoord() + 8;
+                    }
+                    (*p).setXCoord(newXCoord);
+
+                    checkProjectileCollision(p);
+                }
+            }
+        }
+
+        void randomizeInitialMovementDirection() {
+            computerDirection = Random.RandInt() < 16383;
+        }
+
+        void checkProjectileCollision(Projectile* p) {
+            // Detect to see if a projectile has hit the computer or player and remove health + projectile accordingly
+            if ((*p).getXCoord() <= 58 && ((*p).getYCoord() >= player.getYCoordSpite() && (*p).getYCoord() <= (player.getYCoordSpite() + player.getSpriteHeight()))) {
+                (*p).hide();
+                (*p).setYCoord(1000);
+                player.setHealth(player.getHealth() - 1);
+            } else if ((*p).getXCoord() >= 251 && ((*p).getYCoord() >= computer.getYCoordSpite() && (*p).getYCoord() <= (computer.getYCoordSpite() + computer.getSpriteHeight()))) {
+                (*p).hide();
+                (*p).setYCoord(1000);
+                computer.setHealth(computer.getHealth() - 1);
+            }
         }
 };
 
@@ -396,6 +473,8 @@ void displayHomeScreen() {
         if (playButton.Pressed(x, y, 0) == 1) {
             MainGameController game;
             game.mainGameLoop();
+            std::cout << "game is over";
+            buttonPressed = 1;
         } else if (instructionsButton.Pressed(x, y, 0) == 1) {
             displayInstructions();
             buttonPressed = 1;
@@ -475,9 +554,8 @@ int main() {
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
 
-    displayHomeScreen();
-    while (1) {
-        LCD.Update();
+    while (true) {
+        displayHomeScreen();
         // Never end
     }
     return 0;
