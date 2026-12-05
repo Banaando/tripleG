@@ -8,7 +8,9 @@
 #include "FEHLCD.h"
 #include "FEHUtility.h"
 #include "FEHImages.h"
+#include "FEHKeyboard.h"
 #include <iostream>
+#include <vector>
 
 void displayHomeScreen();
 void displayStatistics();
@@ -29,10 +31,17 @@ class Timer {
             iconX(134),
             iconY(3)
         {}
-        void drawTimer(float time) {
-            currentTime = time; // Intentionally truncate
+        void drawTimer() {
             sprite.Draw(iconX, iconY);
-            LCD.WriteAt(currentTime, iconX + 30, iconY);
+            if (currentTime >= 0) {
+                LCD.WriteAt(currentTime, iconX + 30, iconY);
+            } else {
+                LCD.WriteAt(0, iconX + 30, iconY);
+            }
+        }
+
+        void setTime(float time) {
+            currentTime = time; // Intentionally truncate
         }
 };
 
@@ -47,10 +56,11 @@ private:
     int yCoordHealth;
     int circleSpacing;
     int isAI;
+    int spriteHeight;
 
 public:
     // Constructor: initializes the object when created
-    Character(std::string spritePath, int health, int xCoordHealth, int xCoordSprite, int yCoordSprite, int circleSpace, int isAI) : 
+    Character(std::string spritePath, int health, int xCoordHealth, int xCoordSprite, int yCoordSprite, int circleSpace, int isAI, int spriteHeight) : 
         sprite(spritePath.c_str()),
         health(health),
         maxHealth(health),
@@ -59,8 +69,29 @@ public:
         xCoordHealth(xCoordHealth),
         yCoordHealth(10),
         circleSpacing(circleSpace),
-        isAI(isAI)
+        isAI(isAI),
+        spriteHeight(spriteHeight)
     {}
+
+    int getSpriteHeight() {
+        return spriteHeight;
+    }
+
+    int getXCoordSpite() {
+        return xCoordSprite;
+    }
+
+    int getYCoordSpite() {
+        return yCoordSprite;
+    }
+
+    void setXCoordSprite(int newXCoord) {
+        xCoordSprite = newXCoord;
+    }
+
+    void setYCoordSprite(int newYCoord) {
+        yCoordSprite = newYCoord;
+    }
     
     // Function that allows the user to heal one point in a turn
     void heal() {
@@ -168,6 +199,49 @@ public:
     }
 };
 
+class Projectile {
+    private:
+    int xCoordProjectile;
+    int yCoordProjectile;
+    int AIStatus;
+    FEHImage sprite;
+
+    public:
+    Projectile(int xCoordProjectile, int yCoordProjectile, int isAI):
+            xCoordProjectile(xCoordProjectile),
+            yCoordProjectile(yCoordProjectile),
+            AIStatus(isAI)
+        {
+            if (isAI) {
+                sprite.Open("images/computerProjectile.png");
+            } else {
+                sprite.Open("images/playerProjectile.png");
+            }
+        }
+        int isOnScreen() {
+            return getXCoordProjectile() > 0 && getXCoordProjectile() < 320;
+        }
+        void drawProjectile() {
+            sprite.Draw(xCoordProjectile, yCoordProjectile);
+        }
+        int getXCoordProjectile() {
+            return xCoordProjectile;
+        }
+        int getYCoordProjectile() {
+            return yCoordProjectile;
+        }
+        void setXCoordProjectile(int newXCoordProjectile) {
+            xCoordProjectile = newXCoordProjectile;
+            std::cout << xCoordProjectile;
+        }
+        void setYCoordProjectile(int newYCoordProjectile) {
+            yCoordProjectile = newYCoordProjectile;
+        }
+        int isAI() {
+            return AIStatus;
+        }
+};
+
 class MainGameController {
     private:
         Character player, computer;
@@ -175,14 +249,20 @@ class MainGameController {
         float currentTime;
         FEHIcon::Icon fightButton, healButton;
         Timer timer;
+        std::vector<Key> upKeys;
+        std::vector<Key> downKeys;
+        std::vector<Projectile> projectiles;
 
     public:
         MainGameController():
-            player("images/brutus.png", 5, 10, 1, 73, 18, 0),
-            computer("images/guyfieri.png", 5, 308, 250, 64, -18, 1),
+            player("images/brutus.png", 5, 10, 1, 73, 18, 0, 94),
+            computer("images/guyfieri.png", 5, 308, 250, 64, -18, 1, 111),
             displayButtons(true),
             timer("images/timer.png")
-        {}
+        {
+            upKeys = {KEY_UP, KEY_W};
+            downKeys = {KEY_DOWN, KEY_S};
+        }
 
         void mainGameLoop() {
             // Begin 15 second timer
@@ -190,22 +270,63 @@ class MainGameController {
             int showButtons = 1;
             float x, y;
             currentTime = 15 - (TimeNow() - startTime);
+            timer.setTime(currentTime);
             while (currentTime > 0) {
                 renderFrame(player, computer, showButtons);
-                Sleep(.016);
-                if (fightButton.Pressed(x, y, 0) == 1) {
-                    // Give player vertical control over their character
-                    // Start a 3 second timer
-                    // Make it so hitting space shoots a projectile
-                    // If the projectile hits the computer, decrease its health by 1 and remove the projectile
+                int userClicked = LCD.Touch(&x, &y, false);
+                if (fightButton.Pressed(x, y, 0) == 1 && userClicked) {
+                    std::cout << "fight button pressed";
+                    showButtons = 0;
+                    double fightStartTime = TimeNow();
+                    double fightCurrentTime = 4 - (TimeNow() - fightStartTime);
+                    int isSpaceStillPressed = 0;
+                    timer.setTime(fightCurrentTime);
+                    int projectilesOnScreen = 0;
+                    while (fightCurrentTime > 0 || projectilesOnScreen) {
+                        if (Keyboard.isPressed(KEY_SPACE) && !isSpaceStillPressed && fightCurrentTime > 0) {
+                            isSpaceStillPressed = 1;
+                        } else if (!Keyboard.isPressed(KEY_SPACE) && isSpaceStillPressed && fightCurrentTime > 0) {
+                            isSpaceStillPressed = 0;
+                            projectiles.push_back(Projectile(106, player.getYCoordSpite() + (player.getSpriteHeight() / 2), 0));
+                        } else if (Keyboard.areAnyPressed(upKeys)) {
+                            player.setYCoordSprite(player.getYCoordSpite() - 3);
+                        } else if (Keyboard.areAnyPressed(downKeys)) {
+                            player.setYCoordSprite(player.getYCoordSpite() + 3);
+                        } 
+                        fightCurrentTime = 3 - (TimeNow() - fightStartTime);
+                        timer.setTime(fightCurrentTime);
+                        projectilesOnScreen = 0;
+                        for (int i = 0; i < projectiles.size(); i++) {
+                            Projectile* p = &projectiles[i];
+                            if ((*p).isOnScreen()) {
+                                projectilesOnScreen = 1;
+                                int newXCoord;
+                                if ((*p).isAI()) {
+                                    newXCoord = (*p).getXCoordProjectile() - 5;
+                                } else {
+                                    newXCoord = (*p).getXCoordProjectile() + 5;
+                                }
+                                (*p).setXCoordProjectile(newXCoord);
+
+                                // Detect to see if a projectile has hit the computer or player and remove health + projectile accordingly
+                                
+                            }
+                        }
+                        
+                        renderFrame(player, computer, showButtons);
+                    }
                     // Keep running this while timer hasn't run out or any projectiles are on the screen
-                } else if (healButton.Pressed(x, y, 0) == 1) {
+                    showButtons = 1;
+                    startTime = TimeNow();
+                    player.setYCoordSprite(73);
+                } else if (healButton.Pressed(x, y, 0) == 1 && userClicked) {
                     // Give player vertical control over their character
                     // Make computer shoot 3 projectiles
                     // If the projectile hits the player, decrease their health by 1 and remove the projectile
                     // Keep running this while timer hasn't run out or any projectiles are on the screen
                 }
                 currentTime = 15 - (TimeNow() - startTime);
+                timer.setTime(currentTime);
             }
             // Run the same fight sequence as in the else if statement
         }
@@ -218,7 +339,12 @@ class MainGameController {
             computer.drawCharacter();
             player.drawHealth();
             computer.drawHealth();
-            timer.drawTimer(currentTime);
+            timer.drawTimer();
+            for (int i = 0; i < projectiles.size(); i++) {
+                if (projectiles[i].isOnScreen()) {
+                    projectiles[i].drawProjectile();
+                }
+            }
             if (displayButtons) {
                 fightButton.SetProperties("FIGHT", 86, 184, 68, 30, WHITE, WHITE);
                 healButton.SetProperties("HEAL", 166, 184, 68, 30, WHITE, WHITE);
@@ -229,6 +355,7 @@ class MainGameController {
                 healButton.Draw();
             }
             LCD.Update();
+            Sleep(0.016);
         }
 };
 
