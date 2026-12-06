@@ -31,10 +31,10 @@ private:
 public:
     
     // Function that allows the user to heal one point in a turn
-    void heal() {
+    void heal(int health) {
     
         ++health; // increases health by 1, 
-        drawHealth();
+        drawHealth(health);
 
     }
 
@@ -55,7 +55,7 @@ public:
                 
                 drawCharacter();
                 drawScene();
-                drawHealth();
+                drawHealth(health);
                 
                 xguy = xguy - 3;
                 LCD.SetFontColor(YELLOW);
@@ -74,7 +74,7 @@ public:
                 LCD.Clear();
                 drawCharacter();
                 drawScene();
-                drawHealth();
+                drawHealth(health);
 
                 LCD.Update();
             }
@@ -92,7 +92,7 @@ public:
                 LCD.Clear();
                 
                 drawCharacter();
-                drawHealth();
+                drawHealth(health);
                 
                 xbrutus = xbrutus + 3;
                 LCD.SetFontColor(GRAY);
@@ -108,7 +108,7 @@ public:
             else{
                 LCD.Clear();
                 drawCharacter();
-                drawHealth();
+                drawHealth(health);
 
                 LCD.Update();
             }
@@ -117,11 +117,11 @@ public:
     void drawCharacter() {
         sprite.Draw(xCoordSprite, yCoordSprite);
     }
-    void drawHealth() {// Draw health circles
+    void drawHealth(int health) {// Draw health circles
         int dx = 0;
         int outerRadius = 9;
         int innerRadius = 7;
-        for (int i = 0; i < maxHealth; i++){
+        for (int i = 0; i < health; i++){
                 std::cout << dx;
                 LCD.SetFontColor(BLACK); // set outer edge (BLACK)
                 LCD.DrawCircle(xCoordHealth + dx, 10, outerRadius);
@@ -158,8 +158,8 @@ void drawScene() {
     Character guyFieri("images/guyfieri.png", 5, 308, 250, 64, -18, 1);
     brutus.drawCharacter();
     guyFieri.drawCharacter();
-    brutus.drawHealth();
-    guyFieri.drawHealth();
+    brutus.drawHealth(5);
+    guyFieri.drawHealth(5);
     FEHIcon::Icon fightButton;
     FEHIcon::Icon healButton;
     fightButton.SetProperties("FIGHT", 86, 184, 68, 30, WHITE, WHITE);
