@@ -694,7 +694,7 @@ void displayInstructions() {
     LCD.WriteRC("When attacking, use the arrow keys to move Brutus", 8, 1);
     LCD.WriteRC("up and down and click to shoot up to 2 projectiles", 9, 1);
     LCD.WriteRC("at Guy Fieri", 10, 1);
-    LCD.WriteRC("When healing, Brutus heals a random amount of health", 12, 1);
+    LCD.WriteRC("When healing, Brutus heals 1 heart", 12, 1);
     LCD.WriteRC("before Guy Fieri attacks.", 13, 1);
     LCD.WriteRC("After you heal or attack, Guy Fieri will attack you.", 15, 1);
     LCD.WriteRC("Use the up and down arrow keys to dodge his", 16, 1);
