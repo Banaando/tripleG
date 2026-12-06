@@ -19,12 +19,19 @@ void displayInstructions();
 void displayCredits();
 void drawReturnToMenu();
 
-FEHImage background("images/gameBackground.png");
+// Variables used across entire game
+FEHImage background("images/gameBackground.png"); // Generated with Gemini and edited with Paint.NET
 int totalDamageDealt = 0;
 int totalHealthHealed = 0;
 int totalWins = 0;
 int totalLosses = 0;
 
+/**
+ * Game timer class that represents a timer and its icon at
+ * the top of the screen during gameplay.
+ * 
+ * Written by Eric Dando.
+ */
 class Timer {
     private:
         FEHImage sprite;
@@ -36,6 +43,10 @@ class Timer {
             iconX(134),
             iconY(3)
         {}
+
+        /**
+         * Draws the timer and its currently stored time on the screen
+         */
         void drawTimer() {
             sprite.Draw(iconX, iconY);
             if (currentTime >= 0) {
@@ -45,29 +56,48 @@ class Timer {
             }
         }
 
+        /**
+         * Updates this timer's time to parameter time
+         */
         void setTime(float time) {
             currentTime = time; // Intentionally truncate
         }
 };
 
+
+/**
+ * Class representing both the player and the computer.
+ * Stores various attributes specific to each character
+ * and allows easy manipulation of those attributes.
+ * Referenced https://www.geeksforgeeks.org/cpp/when-do-we-use-initializer-list-in-c/
+ * to learn about the initializer list
+ * 
+ * Written by Eric Dando besides drawHealth()
+ */
 class Character {
 private:
     FEHImage sprite;
     int health;
     int maxHealth;
+    // Sprite coordinates based on top left corner
     int xCoordSprite;
     int yCoordSprite;
+    // Health coordinates based on center of heart
     int xCoordHealth;
     int yCoordHealth;
-    int circleSpacing;
+    int circleSpacing; // How far to space out this character's hearts
     int isAI;
-    int spriteHeight;
+    int spriteHeight; // Height of this character's image in pixels
     double computerFightSequence[5]; // Contains time between the spawning of each projectile
-    int computerProjectileSpawnStatuses[5];
+    int computerProjectileSpawnStatuses[5]; // Contains whether or not each projectile in the computer's
+                                            // fight sequence has been spawned
 
 public:
-    // Constructor: initializes the object when created
-    Character(std::string spritePath, int health, int xCoordHealth, int xCoordSprite, int yCoordSprite, int circleSpace, int isAI, int spriteHeight) : 
+    /**
+     * Character constructor
+     */
+    Character(std::string spritePath, int health, int xCoordHealth, int xCoordSprite, 
+        int yCoordSprite, int circleSpace, int isAI, int spriteHeight) : 
         sprite(spritePath.c_str()),
         health(health),
         maxHealth(health),
@@ -80,6 +110,70 @@ public:
         spriteHeight(spriteHeight),
         computerProjectileSpawnStatuses({0})
     {}
+
+    /**
+     * Draw the character on the screen.
+     */
+    void drawCharacter() {
+        sprite.Draw(xCoordSprite, yCoordSprite);
+    }
+
+    /**
+     * Draw health circles for this character.
+     * 
+     * Written by Sean Cartinella
+     */
+    void drawHealth() {
+        int dx = 0;
+        int outerRadius = 9;
+        int innerRadius = 7;
+        for (int i = 0; i < health; i++){
+                LCD.SetFontColor(BLACK); // set outer edge (BLACK)
+                LCD.FillCircle(xCoordHealth + dx, yCoordHealth, outerRadius);
+                LCD.SetFontColor(RED); // set inner circle (RED)
+                LCD.FillCircle(xCoordHealth + dx, yCoordHealth, innerRadius);
+                dx += circleSpacing;
+        }
+    }
+
+    /**
+     * Generate 5 random numbers between 1 and 3 for times the computer will
+     * launch projectiles.
+     */
+    void generateFightSequence() {
+        for (int i = 0; i < 5; i++) {
+            computerFightSequence[i] = Random.RandInt() / 16383.5 + 1;
+        }
+    }
+
+
+    /**
+     * Returns whether or not the projectile at the index i in 
+     * computerProjectileSpawnStatuses has been spawned.
+     */
+    int projectileIsSpawned(int i) {
+        return computerProjectileSpawnStatuses[i];
+    }
+
+    /**
+     * Updates computerProjectileSpawnStatuses at index i to
+     * status.
+     */
+    void setProjectileSpawnStatus(int i, int status) {
+        computerProjectileSpawnStatuses[i] = status;
+    }
+
+    /**
+     * Resets all projectile computer projectile spawn
+     * statuses to 0.
+     */
+    void resetProjectileSpawnStatus() {
+        for (int i = 0; i < 5; i++) {
+            computerProjectileSpawnStatuses[i] = 0;
+        }
+    }
+
+    // Getters and setters for various fields
 
     int getSpriteHeight() {
         return spriteHeight;
@@ -109,57 +203,34 @@ public:
         health = newHealth;
     }
 
-    void drawCharacter() {
-        sprite.Draw(xCoordSprite, yCoordSprite);
-    }
-    void drawHealth() {// Draw health circles
-        int dx = 0;
-        int outerRadius = 9;
-        int innerRadius = 7;
-        for (int i = 0; i < health; i++){
-                LCD.SetFontColor(BLACK); // set outer edge (BLACK)
-                LCD.FillCircle(xCoordHealth + dx, yCoordHealth, outerRadius);
-                LCD.SetFontColor(RED); // set inner circle (RED)
-                LCD.FillCircle(xCoordHealth + dx, yCoordHealth, innerRadius);
-                dx += circleSpacing;
-        }
-    }
-
-    // Generate 5 random numbers between 0.1 and 0.75
-    void generateFightSequence() {
-        for (int i = 0; i < 5; i++) {
-            computerFightSequence[i] = Random.RandInt() / 16383.5 + 1;
-            std::cout << computerFightSequence[i] << ", ";
-        }
-    }
-
+    // Intentionally truncates fight sequence times so projectiles
+    // spawn in batches (yes, this was initially a bug).
     int getFightTime(int i) {
         return computerFightSequence[i];
     }
 
-    int projectileIsSpawned(int i) {
-        return computerProjectileSpawnStatuses[i];
-    }
-
-    void setProjectileSpawnStatus(int i, int status) {
-        computerProjectileSpawnStatuses[i] = status;
-    }
-
-    void resetProjectileSpawnStatus() {
-        for (int i = 0; i < 5; i++) {
-            computerProjectileSpawnStatuses[i] = 0;
-        }
+    int getMaxHealth() {
+        return maxHealth;
     }
 };
 
+/**
+ * Represents a projectile shot by the player
+ * or computer.
+ * 
+ * Written by Eric Dando
+ */
 class Projectile {
     private:
     int xCoord;
     int yCoord;
-    int AIStatus;
+    int AIStatus; // Whether or not the computer shot this projectile
     FEHImage sprite;
-    int isHidden;
+    int isHidden; // Whether or not this projectile should be rendered
 
+    /**
+     * Projectile constructor
+     */
     public:
     Projectile(int xCoord, int yCoord, int isAI):
             xCoord(xCoord),
@@ -167,18 +238,31 @@ class Projectile {
             AIStatus(isAI),
             isHidden(0)
         {
+            // Change the projectile sprite based on who shot it
             if (isAI) {
                 sprite.Open("images/computerProjectile.png");
             } else {
-                sprite.Open("images/playerProjectile.png");
+                sprite.Open("images/playerProjectile.png"); // Generated using PLACEHOLDER
             }
         }
+
+        /**
+         * Returns whether or not this projectile is on screen
+         * based on its top left corner
+         */
         int isOnScreen() {
-            return getXCoord() > 0 && getXCoord() < 320;
+            return getXCoord() > -38 && getXCoord() < 320;
         }
+
+        /**
+         * Draws this projectile
+         */
         void drawProjectile() {
             sprite.Draw(xCoord, yCoord);
         }
+
+        // Getters and setters for various fields
+
         int getXCoord() {
             return xCoord;
         }
@@ -205,30 +289,46 @@ class Projectile {
         }
 };
 
+/**
+ * Controller for the main game. Contains variables
+ * and functions needed for core game loop.
+ * 
+ * Referenced https://www.w3schools.com/cpp/cpp_vectors.asp
+ * to learn about vectors
+ * 
+ * Written by Eric Dando
+ */
 class MainGameController {
     private:
         Character player, computer;
-        int displayButtons;
-        float currentTime;
+        int displayButtons; // Whether the Fight and Heal buttons should be displayed
+        float currentTime; // Time for the player to pick a button
         FEHIcon::Icon fightButton, healButton;
         Timer timer;
-        std::vector<Key> upKeys;
-        std::vector<Key> downKeys;
-        std::vector<Projectile> projectiles;
-        int projectilesOnScreen;
-        int computerDirection;
+        std::vector<Key> upKeys; // Contains all keys the player can press to move up
+        std::vector<Key> downKeys; // Contains all keys the player can press to move down
+        std::vector<Projectile> projectiles; // Dynamic list containing all of the spawned projectiles for the current turn
+        int projectilesOnScreen; // Whether any projectiles are on screen
+        int computerDirection; // Direction the computer should move in (1 = up, 0 = down)
 
     public:
+        /**
+         * Constructor for MainGameController object.
+         */
         MainGameController():
-            player("images/brutus.png", 5, 10, 1, 73, 18, 0, 94),
-            computer("images/guyfieri.png", 5, 308, 250, 64, -18, 1, 111),
+            player("images/brutus.png", 5, 10, 1, 73, 18, 0, 94), // Generated with Gemini
+            computer("images/guyfieri.png", 5, 308, 250, 64, -18, 1, 111), // Generated with Gemini
             displayButtons(true),
-            timer("images/timer.png")
+            timer("images/timer.png")   // https://img.itch.zone/aW1nLzIwMzM5NTEwLnBuZw==/315x250%23c/xEvBVM.png
         {
             upKeys = {KEY_UP, KEY_W};
             downKeys = {KEY_DOWN, KEY_S};
         }
 
+        /**
+         * Runs the main loop of the game including the player
+         * and computer fight sequences.
+         */
         void mainGameLoop() {
             // Begin 15 second timer
             double startTime = TimeNow();
@@ -240,36 +340,39 @@ class MainGameController {
             while (!isGameOver()) {
                 renderFrame(player, computer);
                 int userClicked = LCD.Touch(&x, &y, false);
+                // Respond to the user clicking the Fight or Heal button
                 if (fightButton.Pressed(x, y, 0) == 1 && userClicked) {
                     displayButtons = 0;
                     projectilesOnScreen = 0;
-                    randomizeInitialMovementDirection();
+                    randomizeInitialMovementDirection(); // For the computer
                     playerFightSequence();
                     if (isGameOver()) {
-                        std::cout << "player won";
                         totalWins++;
                         break;
                     }
                     projectiles.empty();
                     projectilesOnScreen = 0;
-                    // Guy Fieri Fight Sequence
+                    // Computer Fight Sequence
                     randomizeInitialMovementDirection();
                     computerFightSequence();
                     if (isGameOver()) {
                         totalLosses++;
                         break;
                     }
-                    computer.generateFightSequence();
+                    computer.generateFightSequence(); // Generate new projectile timings for next time computer fights
                     projectiles.empty();
                     projectilesOnScreen = 0;
-                    // Keep running this while timer hasn't run out or any projectiles are on the screen
                     displayButtons = 1;
-                    startTime = TimeNow();
-                    player.setYCoordSprite(73);
+                    startTime = TimeNow(); // Reset timer
+                    player.setYCoordSprite(73); // Reset player position
                 } else if (healButton.Pressed(x, y, 0) == 1 && userClicked) {
                     displayButtons = 0;
-                    player.setHealth(player.getHealth() + 1);
-                    totalHealthHealed++;
+                    // Heal the player if they don't have max health
+                    if (player.getHealth() < player.getMaxHealth()) {
+                        player.setHealth(player.getHealth() + 1);
+                        totalHealthHealed++;
+                    }
+                    // Run the computer's fight sequence
                     randomizeInitialMovementDirection();
                     computerFightSequence();
                     if (isGameOver()) {
@@ -277,9 +380,11 @@ class MainGameController {
                         break;
                     }
                     displayButtons = 1;
-                    startTime = TimeNow();
-                    player.setYCoordSprite(73);
+                    startTime = TimeNow(); // Reset the timer
+                    player.setYCoordSprite(73); // Reset player position
                 }
+                // Start computer fight sequence if player doesn't
+                // click a button in time
                 if (currentTime <= 0) {
                     displayButtons = 0;
                     randomizeInitialMovementDirection();
@@ -292,18 +397,28 @@ class MainGameController {
                     startTime = TimeNow();
                     player.setYCoordSprite(73);
                 }
+                // Update timer
                 currentTime = 15 - (TimeNow() - startTime);
                 timer.setTime(currentTime);
             }
         }
 
+        /**
+         * Returns whether the player or computer have lost all their health.
+         */
         int isGameOver() {
             return player.getHealth() <= 0 || computer.getHealth() <= 0;
         }
 
+        /**
+         * Clears the game screen and renders every object that should currently
+         * be on the screen. Runs at 60 FPS 
+         */
         void renderFrame(Character player, Character computer) {
+            // Clear the screen
             LCD.Clear();
             LCD.SetFontColor(WHITE);
+            // Draw all objects that should be on screen
             background.Draw(0, 0);
             player.drawCharacter();
             computer.drawCharacter();
@@ -325,16 +440,22 @@ class MainGameController {
                 healButton.Draw();
             }
             LCD.Update();
-            Sleep(0.016);
+            Sleep(0.016); // 60 FPS
         }
 
+        /**
+         * Allows the player to move and gives them 4 seconds to shoot up
+         * to 2 projectiles at the computer.
+         */
         void playerFightSequence() {
             double fightStartTime = TimeNow();
             double fightCurrentTime = 4 - (TimeNow() - fightStartTime);
-            int isSpaceStillPressed = 0;
+            int isSpaceStillPressed = 0; // Prevents projectiles from being shot multiple times when the user holds the spacebar
             timer.setTime(fightCurrentTime);
             int numProjectiles = 0;
+            // Runs this fight sequence until the timer is up and no projectiles are on the screen
             while (fightCurrentTime > 0 || projectilesOnScreen) {
+                // Spawns a projectile from the player if they hit spacebar
                 if (Keyboard.isPressed(KEY_SPACE) && !isSpaceStillPressed && fightCurrentTime > 0) {
                     isSpaceStillPressed = 1;
                 } else if (!Keyboard.isPressed(KEY_SPACE) && isSpaceStillPressed && fightCurrentTime > 0 && numProjectiles < 2) {
@@ -342,8 +463,10 @@ class MainGameController {
                     projectiles.push_back(Projectile(106, player.getYCoordSpite() + (player.getSpriteHeight() / 2), 0));
                     numProjectiles++;
                 }
+                // Move both the player and computer
                 respondToKeyboard();
                 updateComputerPosition();
+                // Update the time and projectile positions
                 fightCurrentTime = 3 - (TimeNow() - fightStartTime);
                 timer.setTime(fightCurrentTime);
                 projectilesOnScreen = 0;
@@ -352,10 +475,14 @@ class MainGameController {
             }
         }
 
+        /**
+         * Moves the computer up or down depending on the initial value of ComputerDirection.
+         * Prevents computer from moving off the screen.
+         */
         void updateComputerPosition() {
             if (computerDirection) {
                 // 1 = up
-                computerDirection = !(computer.getYCoordSpite() <= 0);
+                computerDirection = !(computer.getYCoordSpite() <= 0); // Updates computerDirection so computer doesn't go off screen
                 if (computer.getYCoordSpite() <= 0) {
                     computerDirection = 0;
                 } else {
@@ -363,7 +490,7 @@ class MainGameController {
                 }
             } else {
                 // 0 = down
-                if (computer.getYCoordSpite() >= 129) {
+                if (computer.getYCoordSpite() >= 129) { // Updates computerDirection so computer doesn't go off screen
                     computerDirection = 1;
                 } else {
                     computer.setYCoordSprite(computer.getYCoordSpite() + 5);
@@ -371,6 +498,10 @@ class MainGameController {
             }
         }
 
+        /**
+         * Moves the computer up or down depending on the initial value of ComputerDirection
+         * and shoots 5 random projectiles at the player.
+         */
         void computerFightSequence() {
             int numProjectilesFired = 0;
             double fightStartTime = TimeNow();
@@ -379,7 +510,7 @@ class MainGameController {
                 // Spawn any projectiles that need spawning on this frame
                 for (int i = 0; i < 5; i++) {
                     if (fightCurrentTime >= computer.getFightTime(i) && !computer.projectileIsSpawned(i)) {
-                        int projYCoord = Random.RandInt() / 168.0358974 + 25;
+                        int projYCoord = Random.RandInt() / 168.0358974 + 25; // Sets this projectile's y position to a random one on screen
                         projectiles.push_back(Projectile(250, projYCoord, 1));
                         computer.setProjectileSpawnStatus(i, 1);
                         numProjectilesFired++;
@@ -397,6 +528,9 @@ class MainGameController {
             computer.resetProjectileSpawnStatus();
         }
 
+        /**
+         * Move the player up or down if they pressed any of the keys in upKeys or downKeys.
+         */
         void respondToKeyboard() {
             if (Keyboard.areAnyPressed(upKeys)) {
                 if (player.getYCoordSpite() > 0) {
@@ -409,6 +543,10 @@ class MainGameController {
             }
         }
 
+        /**
+         * Moves all the projectiles currently on the screen and checks to see
+         * if any have hit the player or computer.
+         */
         void updateProjectiles() {
             for (int i = 0; i < projectiles.size(); i++) {
                 Projectile* p = &projectiles[i];
@@ -427,6 +565,10 @@ class MainGameController {
             }
         }
 
+        /**
+         * Gives ~50% chance for the computer to start moving up or down during
+         * its attack sequence or the player's attack sequence.
+         */
         void randomizeInitialMovementDirection() {
             computerDirection = Random.RandInt() < 16383;
         }
@@ -439,27 +581,35 @@ class MainGameController {
             if ((*p).getXCoord() <= 58 && ((*p).getYCoord() >= player.getYCoordSpite() 
             && (*p).getYCoord() <= (player.getYCoordSpite() + player.getSpriteHeight()))) {
                 (*p).hide();
-                (*p).setYCoord(1000);
+                (*p).setYCoord(1000); // Prevent projectile from hitting multiple times.
                 player.setHealth(player.getHealth() - 1);
             } else if ((*p).getXCoord() >= 251 && ((*p).getYCoord() >= computer.getYCoordSpite() 
             && (*p).getYCoord() <= (computer.getYCoordSpite() + computer.getSpriteHeight()))) {
                 (*p).hide();
-                (*p).setYCoord(1000);
+                (*p).setYCoord(1000); // Prevent projectile from hitting multiple times.
                 computer.setHealth(computer.getHealth() - 1);
                 totalDamageDealt++;
             }
         }
 };
 
+/**
+ * Displays the game's home screen and waits for the user
+ * to click on a button.
+ * 
+ * Written by Eric Dando
+ */
 void displayHomeScreen() {
     LCD.Clear();
     float x, y;
     LCD.SetFontColor(WHITE);
     
     background.Draw(0, 0);
-    FEHImage logo("images/homeLogo.png");
+    FEHImage logo("images/homeLogo.png"); // Created with https://www.namedesign.app/italic.html
+                                          // and Paint.NET
     logo.Draw(126, 74);
 
+    // Create and display the buttons
     FEHIcon::Icon playButton;
     FEHIcon::Icon instructionsButton;
     FEHIcon::Icon statsButton;
@@ -481,15 +631,14 @@ void displayHomeScreen() {
     creditsButton.Draw();
     LCD.SetFontScale(1.0);
 
+    // Wait for the user to press a button and respond accorrdingly
     int buttonPressed = 0;
     while (!buttonPressed) {
-        std::cout << "buttonPressed = " << buttonPressed;
         while (!LCD.Touch(&x, &y));
         while (LCD.Touch(&x, &y));
         if (playButton.Pressed(x, y, 0) == 1) {
             MainGameController game;
             game.mainGameLoop();
-            std::cout << "game is over";
             buttonPressed = 1;
         } else if (instructionsButton.Pressed(x, y, 0) == 1) {
             displayInstructions();
@@ -505,6 +654,14 @@ void displayHomeScreen() {
     
 }
 
+/**
+ * Displays the statistics screen and waits for the user to
+ * return to the home screen.
+ * Referenced https://stackoverflow.com/questions/191757/how-to-concatenate-a-stdstring-and-an-int
+ * to concatenate the text with the integer statistic.
+ * 
+ * Written by Eric Dando
+ */
 void displayStatistics() {
     LCD.Clear();
     LCD.SetFontColor(WHITE);
@@ -513,15 +670,19 @@ void displayStatistics() {
     std::string healthHealedText = "Total Health Healed: " + std::to_string(totalHealthHealed);
     std::string totalWinsText = "Total Wins: " + std::to_string(totalWins);
     std::string totalLossesText = "Total Losses: " + std::to_string(totalLosses);
-    std::cout << damageDealtText << healthHealedText << totalWinsText << totalLossesText;
     LCD.WriteRC(damageDealtText.c_str(), 2, 0);
     LCD.WriteRC(healthHealedText.c_str(), 4, 0);
     LCD.WriteRC(totalWinsText.c_str(), 6, 0);
     LCD.WriteRC(totalLossesText.c_str(), 8, 0);
     drawReturnToMenu();
-
 }
 
+/**
+ * Displays the instructions screen and waits for the user to
+ * return to the home screen.
+ * 
+ * Written by Eric Dando
+ */
 void displayInstructions() {
     LCD.Clear();
     LCD.SetFontColor(WHITE);
@@ -529,7 +690,7 @@ void displayInstructions() {
     LCD.SetFontScale(0.5);
     LCD.WriteRC("Help Brutus defeat Guy Fieri to save Sloopy's!", 3, 1);
     LCD.WriteRC("Each turn, choose Fight to attack Guy Fieri, and ", 5, 1);
-    LCD.WriteRC("Heal to heal your health.", 6, 1);
+    LCD.WriteRC("Heal to heal up to your initial health.", 6, 1);
 
     LCD.WriteRC("When attacking, use the arrow keys to move Brutus", 8, 1);
     LCD.WriteRC("up and down and click to shoot up to 2 projectiles", 9, 1);
@@ -541,9 +702,14 @@ void displayInstructions() {
     LCD.WriteRC("projectiles.", 17, 1);
     LCD.SetFontScale(1.0);
     drawReturnToMenu();
-
 }
 
+/**
+ * Displays the credits screen and waits for the user to
+ * return to the home screen.
+ * 
+ * Written by Eric Dando
+ */
 void displayCredits() {
     LCD.Clear();
     LCD.SetFontColor(WHITE);
@@ -551,14 +717,22 @@ void displayCredits() {
     LCD.WriteRC("of Flavortown", 1, 1);
     LCD.WriteRC("Eric Dando", 3, 1);
     LCD.WriteRC("Sean Cartinella", 5, 1);
-    LCD.WriteRC("Created using OSU's SDP", 8, 1);
-    LCD.WriteRC("Simulator", 9, 1);
+    LCD.WriteRC("Written using OSU's SDP", 7, 1);
+    LCD.WriteRC("Simulator", 8, 1);
+    LCD.WriteRC("Images created with", 10, 1);
+    LCD.WriteRC("Gemini and Paint.NET", 11, 1);
     drawReturnToMenu();
 }
 
+/**
+ * Draws the Return to Menu button and waits for the
+ * user to click it.
+ * 
+ * Written by Eric Dando
+ */
 void drawReturnToMenu() {
     FEHIcon::Icon returnToMenu;
-    returnToMenu.SetProperties("Return to main menu", 13, 205, 240, 30, GREEN, WHITE);
+    returnToMenu.SetProperties("Return to main menu", 13, 210, 240, 30, GREEN, WHITE);
     returnToMenu.Draw();
     float x, y;
     while (true) {
@@ -574,10 +748,7 @@ int main() {
     // Clear background
     LCD.SetBackgroundColor(BLACK);
     LCD.Clear();
-
     while (true) {
         displayHomeScreen();
-        // Never end
     }
-    return 0;
 }
