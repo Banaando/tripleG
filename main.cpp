@@ -10,7 +10,6 @@
 #include "FEHImages.h"
 #include "FEHKeyboard.h"
 #include "FEHRandom.h"
-#include <iostream>
 #include <vector>
 
 void displayHomeScreen();
