@@ -92,97 +92,6 @@ private:
                                             // fight sequence has been spawned
 
 public:
-<<<<<<< HEAD
-    
-    // Function that allows the user to heal one point in a turn
-    void heal(int health) {
-    
-        ++health; // increases health by 1, 
-        drawHealth(health);
-
-    }
-
-    void attack(int xCoordSprite, int isAI, int yCoordSprite, int health) {
-        int yspot = rand() % 100;
-        int xguy = 300;
-        int xbrutus = 10;
-        
-        if(isAI == 1){ // if Guy is attacking (assuming isAI)
-            LCD.SetFontColor(YELLOW);
-            LCD.DrawCircle(xguy, yspot, 10);
-            LCD.SetFontColor(ORANGE);
-            LCD.FillCircle(xguy, yspot, 10);
-            LCD.Update();
-            
-            while(xguy > xbrutus){ 
-                LCD.Clear();
-                
-                drawCharacter();
-                drawScene();
-                drawHealth(health);
-                
-                xguy = xguy - 3;
-                LCD.SetFontColor(YELLOW);
-                LCD.DrawCircle(xguy, yspot, 10);
-                LCD.SetFontColor(ORANGE);
-                LCD.FillCircle(xguy, yspot, 10);
-                
-                LCD.Update();
-                Sleep(0.5);
-            }
-
-            if(yCoordSprite = yspot){
-                health--;
-            }
-            else{
-                LCD.Clear();
-                drawCharacter();
-                drawScene();
-                drawHealth(health);
-
-                LCD.Update();
-            }
-            
-        }
-        else { // if Brutus is attacking
-            LCD.SetFontColor(GRAY);
-            LCD.DrawCircle(xguy, yspot, 10);
-            LCD.SetFontColor(RED);
-            LCD.FillCircle(xguy, yspot, 10);
-
-            LCD.Update();
-
-            while(xbrutus < xguy){ 
-                LCD.Clear();
-                
-                drawCharacter();
-                drawHealth(health);
-                
-                xbrutus = xbrutus + 3;
-                LCD.SetFontColor(GRAY);
-                LCD.DrawCircle(xguy, yspot, 10);
-                LCD.SetFontColor(RED);
-                LCD.FillCircle(xguy, yspot, 10);
-                Sleep(0.5);
-                LCD.Update();
-            }
-            if(yCoordSprite = yspot){
-                health--;
-            }
-            else{
-                LCD.Clear();
-                drawCharacter();
-                drawHealth(health);
-
-                LCD.Update();
-            }
-        }
-    }
-    void drawCharacter() {
-        sprite.Draw(xCoordSprite, yCoordSprite);
-    }
-    void drawHealth(int health) {// Draw health circles
-=======
     /**
      * Character constructor
      */
@@ -214,15 +123,10 @@ public:
      * Written by Sean Cartinella
      */
     void drawHealth() {
->>>>>>> f5befee6c28c2254c032b3be39fa701f9165d9d4
         int dx = 0;
         int outerRadius = 9;
         int innerRadius = 7;
         for (int i = 0; i < health; i++){
-<<<<<<< HEAD
-                std::cout << dx;
-=======
->>>>>>> f5befee6c28c2254c032b3be39fa701f9165d9d4
                 LCD.SetFontColor(BLACK); // set outer edge (BLACK)
                 LCD.FillCircle(xCoordHealth + dx, yCoordHealth, outerRadius);
                 LCD.SetFontColor(RED); // set inner circle (RED)
@@ -323,27 +227,6 @@ class Projectile {
     FEHImage sprite;
     int isHidden; // Whether or not this projectile should be rendered
 
-<<<<<<< HEAD
-void drawScene() {
-    LCD.Clear();
-    LCD.SetFontColor(WHITE);
-    background.Draw(0, 0);
-    Character brutus("images/brutus.png", 5, 10, 1, 73, 18, 0);
-    Character guyFieri("images/guyfieri.png", 5, 308, 250, 64, -18, 1);
-    brutus.drawCharacter();
-    guyFieri.drawCharacter();
-    brutus.drawHealth(5);
-    guyFieri.drawHealth(5);
-    FEHIcon::Icon fightButton;
-    FEHIcon::Icon healButton;
-    fightButton.SetProperties("FIGHT", 86, 184, 68, 30, WHITE, WHITE);
-    healButton.SetProperties("HEAL", 166, 184, 68, 30, WHITE, WHITE);
-    LCD.SetFontColor(BLACK);
-    LCD.FillRectangle(86, 184, 68, 30);
-    LCD.FillRectangle(166, 184, 68, 30);
-    fightButton.Draw();
-    healButton.Draw();
-=======
     /**
      * Projectile constructor
      */
@@ -358,10 +241,9 @@ void drawScene() {
             if (isAI) {
                 sprite.Open("images/computerProjectile.png");
             } else {
-                sprite.Open("images/playerProjectile.png"); // Generated using PLACEHOLDER
+                sprite.Open("images/playerProjectile.png"); // Generated using Gemini
             }
         }
->>>>>>> f5befee6c28c2254c032b3be39fa701f9165d9d4
 
         /**
          * Returns whether or not this projectile is on screen
