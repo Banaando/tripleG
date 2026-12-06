@@ -20,6 +20,10 @@ void displayCredits();
 void drawReturnToMenu();
 
 FEHImage background("images/gameBackground.png");
+int totalDamageDealt = 0;
+int totalHealthHealed = 0;
+int totalWins = 0;
+int totalLosses = 0;
 
 class Timer {
     private:
@@ -242,6 +246,8 @@ class MainGameController {
                     randomizeInitialMovementDirection();
                     playerFightSequence();
                     if (isGameOver()) {
+                        std::cout << "player won";
+                        totalWins++;
                         break;
                     }
                     projectiles.empty();
@@ -250,6 +256,7 @@ class MainGameController {
                     randomizeInitialMovementDirection();
                     computerFightSequence();
                     if (isGameOver()) {
+                        totalLosses++;
                         break;
                     }
                     computer.generateFightSequence();
@@ -262,9 +269,11 @@ class MainGameController {
                 } else if (healButton.Pressed(x, y, 0) == 1 && userClicked) {
                     displayButtons = 0;
                     player.setHealth(player.getHealth() + 1);
+                    totalHealthHealed++;
                     randomizeInitialMovementDirection();
                     computerFightSequence();
                     if (isGameOver()) {
+                        totalLosses++;
                         break;
                     }
                     displayButtons = 1;
@@ -276,6 +285,7 @@ class MainGameController {
                     randomizeInitialMovementDirection();
                     computerFightSequence();
                     if (isGameOver()) {
+                        totalLosses++;
                         break;
                     }
                     displayButtons = 1;
@@ -319,7 +329,6 @@ class MainGameController {
         }
 
         void playerFightSequence() {
-            std::cout << "fight button pressed";
             double fightStartTime = TimeNow();
             double fightCurrentTime = 4 - (TimeNow() - fightStartTime);
             int isSpaceStillPressed = 0;
@@ -422,16 +431,22 @@ class MainGameController {
             computerDirection = Random.RandInt() < 16383;
         }
 
+        /**
+         * Detect to see if projectile p has hit the computer or player.
+         * Remove health, the projectile, and update statistics accordingly.
+         */
         void checkProjectileCollision(Projectile* p) {
-            // Detect to see if a projectile has hit the computer or player and remove health + projectile accordingly
-            if ((*p).getXCoord() <= 58 && ((*p).getYCoord() >= player.getYCoordSpite() && (*p).getYCoord() <= (player.getYCoordSpite() + player.getSpriteHeight()))) {
+            if ((*p).getXCoord() <= 58 && ((*p).getYCoord() >= player.getYCoordSpite() 
+            && (*p).getYCoord() <= (player.getYCoordSpite() + player.getSpriteHeight()))) {
                 (*p).hide();
                 (*p).setYCoord(1000);
                 player.setHealth(player.getHealth() - 1);
-            } else if ((*p).getXCoord() >= 251 && ((*p).getYCoord() >= computer.getYCoordSpite() && (*p).getYCoord() <= (computer.getYCoordSpite() + computer.getSpriteHeight()))) {
+            } else if ((*p).getXCoord() >= 251 && ((*p).getYCoord() >= computer.getYCoordSpite() 
+            && (*p).getYCoord() <= (computer.getYCoordSpite() + computer.getSpriteHeight()))) {
                 (*p).hide();
                 (*p).setYCoord(1000);
                 computer.setHealth(computer.getHealth() - 1);
+                totalDamageDealt++;
             }
         }
 };
@@ -468,6 +483,7 @@ void displayHomeScreen() {
 
     int buttonPressed = 0;
     while (!buttonPressed) {
+        std::cout << "buttonPressed = " << buttonPressed;
         while (!LCD.Touch(&x, &y));
         while (LCD.Touch(&x, &y));
         if (playButton.Pressed(x, y, 0) == 1) {
@@ -493,10 +509,15 @@ void displayStatistics() {
     LCD.Clear();
     LCD.SetFontColor(WHITE);
     LCD.WriteRC("Statistics", 0, 1);
-    LCD.WriteRC("Total Damage Dealt: 0", 2, 0);
-    LCD.WriteRC("Total Health Healed: 0", 4, 0);
-    LCD.WriteRC("Total Wins: 0", 6, 0);
-    LCD.WriteRC("Total Losses: 0", 8, 0);
+    std::string damageDealtText = "Total Damage Dealt: " + std::to_string(totalDamageDealt);
+    std::string healthHealedText = "Total Health Healed: " + std::to_string(totalHealthHealed);
+    std::string totalWinsText = "Total Wins: " + std::to_string(totalWins);
+    std::string totalLossesText = "Total Losses: " + std::to_string(totalLosses);
+    std::cout << damageDealtText << healthHealedText << totalWinsText << totalLossesText;
+    LCD.WriteRC(damageDealtText.c_str(), 2, 0);
+    LCD.WriteRC(healthHealedText.c_str(), 4, 0);
+    LCD.WriteRC(totalWinsText.c_str(), 6, 0);
+    LCD.WriteRC(totalLossesText.c_str(), 8, 0);
     drawReturnToMenu();
 
 }
@@ -511,8 +532,8 @@ void displayInstructions() {
     LCD.WriteRC("Heal to heal your health.", 6, 1);
 
     LCD.WriteRC("When attacking, use the arrow keys to move Brutus", 8, 1);
-    LCD.WriteRC("up and down and click to shoot a projectile at Guy ", 9, 1);
-    LCD.WriteRC("Fieri", 10, 1);
+    LCD.WriteRC("up and down and click to shoot up to 2 projectiles", 9, 1);
+    LCD.WriteRC("at Guy Fieri", 10, 1);
     LCD.WriteRC("When healing, Brutus heals a random amount of health", 12, 1);
     LCD.WriteRC("before Guy Fieri attacks.", 13, 1);
     LCD.WriteRC("After you heal or attack, Guy Fieri will attack you.", 15, 1);
@@ -544,7 +565,7 @@ void drawReturnToMenu() {
         while (!LCD.Touch(&x, &y));
         while (LCD.Touch(&x, &y));
         if (returnToMenu.Pressed(x, y, 0)) {
-            displayHomeScreen();
+            break;
         }
     }
 }
