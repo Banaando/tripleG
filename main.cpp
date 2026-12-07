@@ -241,7 +241,7 @@ class Projectile {
             if (isAI) {
                 sprite.Open("images/computerProjectile.png");
             } else {
-                sprite.Open("images/playerProjectile.png"); // Generated using PLACEHOLDER
+                sprite.Open("images/playerProjectile.png"); // Generated using Gemini
             }
         }
 
@@ -577,7 +577,7 @@ class MainGameController {
          * Remove health, the projectile, and update statistics accordingly.
          */
         void checkProjectileCollision(Projectile* p) {
-            if ((*p).getXCoord() <= 58 && ((*p).getYCoord() >= player.getYCoordSpite() 
+            if ((*p).getXCoord() <= 58 && (*p).getXCoord() >= 0 && ((*p).getYCoord() >= player.getYCoordSpite() 
             && (*p).getYCoord() <= (player.getYCoordSpite() + player.getSpriteHeight()))) {
                 (*p).hide();
                 (*p).setYCoord(1000); // Prevent projectile from hitting multiple times.
@@ -692,9 +692,9 @@ void displayInstructions() {
     LCD.WriteRC("Heal to heal up to your initial health.", 6, 1);
 
     LCD.WriteRC("When attacking, use the arrow keys to move Brutus", 8, 1);
-    LCD.WriteRC("up and down and click to shoot up to 2 projectiles", 9, 1);
+    LCD.WriteRC("up and down and hit spacebar shoot up to 2 projectiles", 9, 1);
     LCD.WriteRC("at Guy Fieri", 10, 1);
-    LCD.WriteRC("When healing, Brutus heals a random amount of health", 12, 1);
+    LCD.WriteRC("When healing, Brutus heals 1 heart", 12, 1);
     LCD.WriteRC("before Guy Fieri attacks.", 13, 1);
     LCD.WriteRC("After you heal or attack, Guy Fieri will attack you.", 15, 1);
     LCD.WriteRC("Use the up and down arrow keys to dodge his", 16, 1);
